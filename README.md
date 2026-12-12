@@ -132,13 +132,10 @@ By assigning a unique key to the `CustomScrollView`, Flutter's `PageStorage` mec
 
 | nested_scroll_view_plus | Flutter  | Dart  |
 | ----------------------- | -------- | ----- |
-| 3.2.x                   | >=3.24.0 | ^3.5  |
-| 3.0.x – 3.1.x           | >=3.24.0* | ^3.4 |
-| 1.x – 2.x               | >=3.7    | >=3.0 |
-
-\* 3.0.x and 3.1.x declared `flutter: ">=3.22.0"`, but their code already required Flutter 3.24 (`ScrollView.hitTestBehavior`). Use 3.2.0 or newer.
-
-The library only depends on `package:flutter/widgets.dart`. It works in apps that still use `package:flutter/material.dart` and in apps that have migrated to the standalone `package:material_ui` — there is no Material/Cupertino type coupling and no compatibility bridge is needed.
+| 4.x                     | >=3.44.0 | ^3.12.0 |
+| 3.2.x                   | >=3.24.0 | ^3.5.0  |
+| 3.0.x – 3.1.x           | >=3.24.0 | ^3.4.0  |
+| 1.x – 2.x               | >=3.7.0  | >=3.0.0 |
 
 ## ⭕️ For Older Flutter Versions
 
