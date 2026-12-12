@@ -187,7 +187,9 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
   // ignore: unused_element
   _OriginalNestedScrollPosition? get _innerPosition {
     if (!_innerController.hasClients ||
-        _innerController.nestedPositions.isEmpty) return null;
+        _innerController.nestedPositions.isEmpty) {
+      return null;
+    }
     _OriginalNestedScrollPosition? innerPosition;
     if (userScrollDirection != ScrollDirection.idle) {
       for (final _OriginalNestedScrollPosition position in _innerPositions) {
