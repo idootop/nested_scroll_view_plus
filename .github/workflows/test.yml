@@ -14,8 +14,17 @@ concurrency:
 
 jobs:
   test:
+    name: Flutter ${{ matrix.flutter-version }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter-version:
+          # Minimum supported version of the 3.x line.
+          - "3.24.5"
+          # Current stable. Bump this when a new stable is released.
+          - "3.50.3"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,15 +33,26 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ matrix.flutter-version }}
           cache: true
 
       - name: Install dependencies
         run: |
+          # The committed lockfile is resolved against the newest stable SDK.
+          # Re-resolve it on the minimum version so pub can pick compatible
+          # versions of flutter_test's transitive dependencies.
+          if [ "${{ matrix.flutter-version }}" = "3.24.5" ]; then
+            rm -f pubspec.lock example/pubspec.lock
+          fi
           flutter pub get
           cd example
           flutter pub get
 
+      # Formatting is enforced with the formatter of the latest stable SDK;
+      # older Dart formatters can produce slightly different output for the
+      # same language version, so only check it once.
       - name: Check formatting
+        if: matrix.flutter-version == '3.50.3'
         run: dart format --output=none --set-exit-if-changed lib test
 
       # The Flutter 3.50 SDK reports `package:flutter/material.dart`
