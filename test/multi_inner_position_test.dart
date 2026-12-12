@@ -166,5 +166,16 @@ void main() {
       tester.getTopLeft(find.text('a 5')).dy,
       expandedHeight + 5 * itemExtent - (300 - view.outerMax),
     );
+
+    // A fling must not treat the restored body offset as "the body is at the
+    // top": the header keeps collapsing and the body continues from here.
+    final savedInner = view.inner;
+    await tester.flingFrom(view.center, const Offset(0, -100), 3000);
+    await tester.pump();
+    expect(view.outer, lessThan(view.outerMax));
+    expect(view.inner, greaterThanOrEqualTo(savedInner - 0.01));
+    await view.settle();
+    expect(view.outer, view.outerMax);
+    expect(view.inner, greaterThan(savedInner));
   });
 }

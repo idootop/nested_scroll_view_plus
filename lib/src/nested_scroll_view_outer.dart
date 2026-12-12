@@ -222,12 +222,24 @@ class _NestedScrollCoordinatorOuter extends _OriginalNestedScrollCoordinator {
         devicePixelRatio: _outerPosition!.devicePixelRatio,
       );
     }
+    final _OriginalNestedScrollPosition outer = _outerPosition!;
+    final bool offPath =
+        outer.pixels > outer.minScrollExtent + precisionErrorTolerance &&
+        outer.pixels < outer.maxScrollExtent - precisionErrorTolerance &&
+        innerPosition.pixels >
+            innerPosition.minScrollExtent + precisionErrorTolerance;
+    _updateBallisticAnchor(innerPosition, offPath);
     return _OriginalNestedScrollMetrics(
-      minScrollExtent: _outerPosition!.minScrollExtent,
-      maxScrollExtent:
-          _outerPosition!.maxScrollExtent +
-          (innerPosition.maxScrollExtent - innerPosition.minScrollExtent),
-      pixels: unnestOffset(innerPosition.pixels, innerPosition),
+      minScrollExtent: offPath
+          ? outer.minScrollExtent + innerPosition.minScrollExtent
+          : outer.minScrollExtent,
+      maxScrollExtent: offPath
+          ? outer.maxScrollExtent + innerPosition.maxScrollExtent
+          : outer.maxScrollExtent +
+                (innerPosition.maxScrollExtent - innerPosition.minScrollExtent),
+      pixels: offPath
+          ? outer.pixels + innerPosition.pixels
+          : unnestOffset(innerPosition.pixels, innerPosition),
       viewportDimension: _outerPosition!.viewportDimension,
       axisDirection: _outerPosition!.axisDirection,
       minRange: 0,
@@ -243,9 +255,12 @@ class _NestedScrollCoordinatorOuter extends _OriginalNestedScrollCoordinator {
     if (source.debugLabel == 'outer') {
       return value.clamp(-1 * double.infinity, _outerPosition!.maxScrollExtent);
     }
-    // outer is scrolling
-    if (_outerPosition!.maxScrollExtent - _outerPosition!.pixels >
-        precisionErrorTolerance) {
+    // Outer is scrolling and the body has not scrolled yet. If the body has
+    // an offset (for example after restoring a tab), keep it and map from the
+    // collapsed end instead of discarding it.
+    if (value == source.minScrollExtent &&
+        _outerPosition!.maxScrollExtent - _outerPosition!.pixels >
+            precisionErrorTolerance) {
       // coordinator offset = outer.value
       return _outerPosition!.pixels.clamp(
         -1 * double.infinity,
@@ -379,7 +394,7 @@ class _NestedBallisticScrollActivityOuter extends BallisticScrollActivity {
 
   @override
   bool applyMoveTo(double value) {
-    return super.applyMoveTo(coordinator.nestOffset(value, delegate));
+    return super.applyMoveTo(coordinator.ballisticOffset(value, delegate));
   }
 }
 
