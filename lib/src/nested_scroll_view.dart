@@ -2186,6 +2186,48 @@ class OriginalRenderSliverOverlapInjector extends RenderSliver {
   }
 }
 
+/// A group of header slivers that reports the combined collapsible extent and
+/// obstruction of all its children.
+///
+/// [SliverMainAxisGroup] lays the children out in order, but it reports their
+/// full scroll extent and does not expose the combined obstruction. Both are
+/// needed by [NestedScrollViewPlus]: the outer scroll view must stop when all
+/// headers are collapsed, and the body must start below all pinned headers.
+class _HeaderSliverGroup extends SliverMainAxisGroup {
+  const _HeaderSliverGroup({required super.slivers});
+
+  @override
+  RenderSliverMainAxisGroup createRenderObject(BuildContext context) {
+    return _RenderHeaderSliverGroup();
+  }
+}
+
+class _RenderHeaderSliverGroup extends RenderSliverMainAxisGroup {
+  @override
+  void performLayout() {
+    super.performLayout();
+    final SliverGeometry? currentGeometry = geometry;
+    if (currentGeometry == null || currentGeometry == SliverGeometry.zero) {
+      return;
+    }
+    double obstruction = 0.0;
+    RenderSliver? child = firstChild;
+    while (child != null) {
+      obstruction += child.geometry?.maxScrollObstructionExtent ?? 0.0;
+      child = childAfter(child);
+    }
+    if (obstruction > 0.0) {
+      geometry = currentGeometry.copyWith(
+        scrollExtent: math.max(
+          0.0,
+          currentGeometry.scrollExtent - obstruction,
+        ),
+        maxScrollObstructionExtent: obstruction,
+      );
+    }
+  }
+}
+
 /// The [Viewport] variant used by [OriginalNestedScrollView].
 ///
 /// This viewport takes a [OriginalOverlapAbsorberHandle] and notifies it any time
