@@ -63,4 +63,27 @@ void main() {
       expect(refreshed, isTrue);
     },
   );
+
+  testWidgets(
+    'a fast swipe does not push the outer position past the collapse point (#5)',
+    (tester) async {
+      final view = await TestView.pump(tester);
+      final gesture = await tester.startGesture(view.center);
+
+      // A fast swipe arrives as one large scroll delta: no layout happens
+      // between the updates, so the outer position can be pushed past the
+      // point where the header is collapsed.
+      await gesture.moveBy(const Offset(0, -300));
+      await tester.pump();
+
+      expect(view.outer, lessThanOrEqualTo(view.outerMax));
+      expect(view.outer, view.outerMax);
+      expect(view.inner, 300 - view.outerMax);
+
+      await gesture.up();
+      await view.settle();
+      expect(view.outer, view.outerMax);
+      expect(view.inner, 300 - view.outerMax);
+    },
+  );
 }
