@@ -298,27 +298,6 @@ class _NestedScrollCoordinatorOuter extends _OriginalNestedScrollCoordinator {
       }
     }
   }
-
-  @override
-  void pointerScroll(double delta) {
-    if (delta == 0.0) {
-      goBallistic(0.0);
-      return;
-    }
-    goIdle();
-    _outerPosition!.isScrollingNotifier.value = true;
-    _outerPosition!.didStartScroll();
-    for (final position in _innerPositions) {
-      position.isScrollingNotifier.value = true;
-      position.didStartScroll();
-    }
-    applyUserOffset(delta);
-    _outerPosition!.didEndScroll();
-    for (final position in _innerPositions) {
-      position.didEndScroll();
-    }
-    goBallistic(0.0);
-  }
 }
 
 class _NestedScrollPositionOuter extends _OriginalNestedScrollPosition {
@@ -485,11 +464,9 @@ class RenderSliverOverlapAbsorberOuter
     final childLayoutGeometry = child!.geometry!;
     final maxExtent = childLayoutGeometry.scrollExtent;
     final minExtent = childLayoutGeometry.maxScrollObstructionExtent;
-    final currentExtent = childLayoutGeometry.paintExtent;
-    final atBottom =
-        (currentExtent - minExtent).abs() < precisionErrorTolerance;
-    final scrollExtend =
-        atBottom ? maxExtent - minExtent : childLayoutGeometry.scrollExtent;
+    // Only the part above the pinned extent scrolls away, so the outer view
+    // stops where the header collapses.
+    final scrollExtend = maxExtent - minExtent;
     final layoutExtent = childLayoutGeometry.layoutExtent;
     geometry = childLayoutGeometry.copyWith(
       scrollExtent: scrollExtend,
