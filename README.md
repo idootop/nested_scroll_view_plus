@@ -128,6 +128,18 @@ CustomScrollView(
 
 By assigning a unique key to the `CustomScrollView`, Flutter's `PageStorage` mechanism will store and restore the scroll position of the inner `CustomScrollViews`, allowing you to maintain the scroll positions even when the widget tree is rebuilt.
 
+## ✅ Compatibility
+
+| nested_scroll_view_plus | Flutter  | Dart  |
+| ----------------------- | -------- | ----- |
+| 3.2.x                   | >=3.24.0 | ^3.5  |
+| 3.0.x – 3.1.x           | >=3.24.0* | ^3.4 |
+| 1.x – 2.x               | >=3.7    | >=3.0 |
+
+\* 3.0.x and 3.1.x declared `flutter: ">=3.22.0"`, but their code already required Flutter 3.24 (`ScrollView.hitTestBehavior`). Use 3.2.0 or newer.
+
+The library only depends on `package:flutter/widgets.dart`. It works in apps that still use `package:flutter/material.dart` and in apps that have migrated to the standalone `package:material_ui` — there is no Material/Cupertino type coupling and no compatibility bridge is needed.
+
 ## ⭕️ For Older Flutter Versions
 
 If you are using an older version of Flutter, please follow these steps to install the appropriate branch from the [old git repository](https://github.com/idootop/custom_nested_scroll_view).

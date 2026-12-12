@@ -2,16 +2,25 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-// Last updated: [Flutter 3.41.0](https://github.com/flutter/flutter/commit/bfb25da29410775d7d10d102167e37b9457eb1d0)
+// Synced with [Flutter 3.50.3](https://github.com/flutter/flutter/commit/493b58a7f990b9f69491a0116208c713946ece77),
+// including the nested scroll view fling fix (flutter/flutter#191130).
 // https://github.com/flutter/flutter/commits/master/packages/flutter/lib/src/widgets/nested_scroll_view.dart
+//
+// Newer constructs are intentionally not adopted so the package keeps its
+// Flutter 3.24 / Dart 3.5 lower bound:
+//  * `debugMaybeDispatchCreated` / `debugMaybeDispatchDisposed` (Flutter 3.32+)
+//  * private named parameters such as `required this._handle` (Dart 3.13+)
+
+/// @docImport 'package:flutter/material.dart';
+library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 
 part 'nested_scroll_view_outer.dart';
 part 'nested_scroll_view_inner.dart';
@@ -288,7 +297,7 @@ class OriginalNestedScrollView extends StatefulWidget {
   /// is expected to float.
   final bool floatHeaderSlivers;
 
-  /// {@macro flutter.material.Material.clipBehavior}
+  /// The clip behavior to use when clipping the viewport.
   ///
   /// Defaults to [Clip.hardEdge].
   final Clip clipBehavior;
@@ -468,6 +477,7 @@ class NestedScrollViewStatePlus extends State<OriginalNestedScrollView> {
     }
   }
 
+  @protected
   @override
   Widget build(BuildContext context) {
     final ScrollPhysics scrollPhysics =
@@ -613,6 +623,8 @@ class _OriginalNestedScrollCoordinator
     this._onHasScrolledBodyChanged,
     this._floatHeaderSlivers,
   ) {
+    // `debugMaybeDispatchCreated` is only available since Flutter 3.32;
+    // this package supports Flutter >=3.24, so it is disabled here.
     // assert(debugMaybeDispatchCreated('widgets', '_OriginalNestedScrollCoordinator', this));
     final double initialScrollOffset = _parent?.initialScrollOffset ?? 0.0;
     _outerController = _OriginalNestedScrollController(
@@ -819,6 +831,10 @@ class _OriginalNestedScrollCoordinator
       correctionOffset = 0.0;
     } else {
       assert(innerPosition.pixels != innerPosition.minScrollExtent);
+      // The `extra` computations below assume the outer position is within
+      // its own range; see correctPixelsIfOutOfRange for why that can
+      // transiently be false, and why it must be corrected here.
+      _outerPosition!.correctPixelsIfOutOfRange();
       if (innerPosition.pixels < innerPosition.minScrollExtent) {
         pixels = innerPosition.pixels -
             innerPosition.minScrollExtent +
@@ -1183,6 +1199,8 @@ class _OriginalNestedScrollCoordinator
 
   @mustCallSuper
   void dispose() {
+    // `debugMaybeDispatchDisposed` is only available since Flutter 3.32;
+    // this package supports Flutter >=3.24, so it is disabled here.
     // assert(debugMaybeDispatchDisposed(this));
     _currentDrag?.dispose();
     _currentDrag = null;
@@ -1249,7 +1267,7 @@ class _OriginalNestedScrollController extends ScrollController {
       (Duration timeStamp) {
         coordinator.updateShadow();
       },
-      // debugLabel: 'NestedScrollController.updateShadow',
+      debugLabel: 'NestedScrollController.updateShadow',
     );
   }
 
@@ -1485,11 +1503,15 @@ class _OriginalNestedScrollPosition extends ScrollPosition
           this,
           simulation,
           context.vsync,
-          activity?.shouldIgnorePointer ?? true,
+          shouldIgnorePointer,
         );
       case _OriginalNestedBallisticScrollActivityMode.independent:
-        return BallisticScrollActivity(this, simulation, context.vsync,
-            activity?.shouldIgnorePointer ?? true);
+        return BallisticScrollActivity(
+          this,
+          simulation,
+          context.vsync,
+          shouldIgnorePointer,
+        );
     }
   }
 
@@ -1528,6 +1550,27 @@ class _OriginalNestedScrollPosition extends ScrollPosition
       didStartScroll();
       didUpdateScrollPositionBy(pixels - oldPixels);
       didEndScroll();
+    }
+  }
+
+  /// Corrects [pixels] back within `[minScrollExtent, maxScrollExtent]` if
+  /// it is currently outside that range.
+  ///
+  /// A header sliver's extent (e.g. a [SliverAppBar]'s `expandedHeight`) can
+  /// change mid-fling, leaving this position transiently out of range for
+  /// one frame until the next layout catches up.
+  /// `RangeMaintainingScrollPhysics` intentionally skips its usual
+  /// correction while a ballistic activity is in flight, so nothing else
+  /// corrects it in that window. The coordinator calls this before computing
+  /// ballistic metrics so it never operates on a stale out-of-range value.
+  void correctPixelsIfOutOfRange() {
+    // Not haveDimensions: this can run before that bookkeeping flag is set,
+    // e.g. via ScrollPosition.restoreOffset -> jumpTo -> goBallistic during
+    // state restoration, even though pixels/minScrollExtent/maxScrollExtent
+    // already hold valid values by then.
+    assert(hasPixels && hasContentDimensions);
+    if (pixels < minScrollExtent || pixels > maxScrollExtent) {
+      correctPixels(clampDouble(pixels, minScrollExtent, maxScrollExtent));
     }
   }
 
