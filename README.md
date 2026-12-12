@@ -44,25 +44,53 @@ NestedScrollViewPlus(
 
 For additional examples, please visit the [scroll_master](https://github.com/idootop/scroll_master) repository. It includes features such as pull-to-refresh for `NestedScrollView`, combined scrolling for scrollview and tabview, and more.
 
-## ⚠️ Layout Notes
-
-Put pinned UI such as a `TabBar` inside `SliverAppBar.bottom`:
-
-```dart
-SliverAppBar(
-  pinned: true,
-  expandedHeight: 200,
-  bottom: const TabBar(
-    tabs: <Widget>[Tab(text: 'One'), Tab(text: 'Two')],
-  ),
-)
-```
-
-Don't build the tab bar as a separate `SliverPersistentHeader` after the app bar. Only the last header sliver is absorbed, so a separate pinned header makes `outerController.position.maxScrollExtent` count the pinned app bar height and can leave the top of the body under the pinned header.
-
 ## 🚗 Examples
 
-### 1. Loading Indicator
+### 1. AppBar + TabBar
+
+Put the tab bar in `SliverAppBar.bottom`:
+
+```dart
+DefaultTabController(
+  length: 2,
+  child: NestedScrollViewPlus(
+    headerSliverBuilder: (context, innerScrolled) => <Widget>[
+      SliverAppBar(
+        pinned: true,
+        expandedHeight: 200,
+        title: const Text('AppBar + TabBar'),
+        bottom: const TabBar(
+          tabs: <Widget>[Tab(text: 'Tab 1'), Tab(text: 'Tab 2')],
+        ),
+      ),
+    ],
+    body: TabBarView(
+      children: <Widget>[
+        _buildList('Tab 1'),
+        _buildList('Tab 2'),
+      ],
+    ),
+  ),
+)
+
+Widget _buildList(String title) => CustomScrollView(
+      physics: const BouncingScrollPhysics(
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: <Widget>[
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) => ListTile(title: Text('$title $index')),
+            childCount: 50,
+          ),
+        ),
+      ],
+    );
+```
+
+> ⚠️ Don't put the tab bar in a separate `SliverPersistentHeader` after the app bar. Only the last header sliver is absorbed, so a separate pinned header makes `outerController.position.maxScrollExtent` include the pinned app bar height and can leave the top of the body under the pinned header.
+
+### 2. Loading Indicator
 
 ```dart
 NestedScrollViewPlus(
@@ -80,7 +108,7 @@ NestedScrollViewPlus(
 )
 ```
 
-### 2. Accessing the Inner or Outer Scroll Controller
+### 3. Accessing the Inner or Outer Scroll Controller
 
 To access the inner or outer scroll controller of a `NestedScrollViewPlus`, you can use a `GlobalKey<NestedScrollViewStatePlus>` to get its state.
 
@@ -129,7 +157,7 @@ class _ExampleState extends State<Example> {
 
 </details>
 
-### 3. Preserve Scroll Positions of Inner CustomScrollViews
+### 4. Preserve Scroll Positions of Inner CustomScrollViews
 
 To preserve the scroll positions of inner `CustomScrollViews`, you can add a `PageStorageKey` to the `CustomScrollView` widget. Here's an example:
 
