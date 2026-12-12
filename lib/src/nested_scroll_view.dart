@@ -2205,6 +2205,28 @@ class OriginalRenderSliverOverlapInjector extends RenderSliver {
   }
 }
 
+class _HeaderSliverWrapper extends SingleChildRenderObjectWidget {
+  const _HeaderSliverWrapper({required Widget sliver}) : super(child: sliver);
+
+  @override
+  RenderObject createRenderObject(BuildContext context) {
+    return _RenderHeaderSliverWrapper();
+  }
+}
+
+class _RenderHeaderSliverWrapper extends RenderProxySliver {
+  @override
+  void performLayout() {
+    super.performLayout();
+    final SliverGeometry childGeometry = child!.geometry!;
+    final double obstruction = childGeometry.maxScrollObstructionExtent;
+    geometry = childGeometry.copyWith(
+      scrollExtent: math.max(0.0, childGeometry.scrollExtent - obstruction),
+      maxScrollObstructionExtent: obstruction,
+    );
+  }
+}
+
 /// A group of header slivers that reports the combined collapsible extent and
 /// obstruction of all its children.
 ///

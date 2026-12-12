@@ -44,22 +44,25 @@ class NestedScrollViewInner extends OriginalNestedScrollView {
       headerSlivers.isNotEmpty,
       'headerSliverBuilder must return at least one sliver.',
     );
-    // Keep an overscroll-aware first sliver (e.g.
-    // CupertinoSliverRefreshControl) separate so it still receives the
-    // negative overlap while pulling. A pinned persistent header stays in the
-    // group and is aggregated with the rest.
+    // Absorb the first header separately so stretch/overscroll still reaches
+    // it, and aggregate the remaining headers in the group.
+    //
+    // A leading CupertinoSliverRefreshControl is kept completely unwrapped:
+    // it rebuilds during layout and asserts if another sliver wraps it, so it
+    // has to stay a direct child of the viewport.
     final Widget firstSliver = headerSlivers.first;
-    final bool firstOutside = firstSliver is! SliverPersistentHeader;
+    final bool firstIsRefreshControl =
+        firstSliver.runtimeType.toString() == 'CupertinoSliverRefreshControl';
+    final bool firstOutside =
+        firstIsRefreshControl || firstSliver is! SliverPersistentHeader;
     if (firstOutside) {
       headerSlivers.removeAt(0);
     }
     return <Widget>[
-      if (firstOutside)
-        // ignore: deprecated_member_use_from_same_package
-        OverlapAbsorberPlus(
-          overscrollBehavior: OverscrollBehavior.inner,
-          sliver: firstSliver,
-        ),
+      if (firstIsRefreshControl)
+        firstSliver
+      else if (firstOutside)
+        _HeaderSliverWrapper(sliver: firstSliver),
       if (headerSlivers.isNotEmpty) _HeaderSliverGroup(slivers: headerSlivers),
       SliverFillRemaining(
         child: PrimaryScrollController(
@@ -237,8 +240,8 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
     // path and need the anchored ballistic mapping.
     final bool offPath =
         outer.pixels < outer.maxScrollExtent - precisionErrorTolerance &&
-        innerPosition.pixels >
-            innerPosition.minScrollExtent + precisionErrorTolerance;
+        (innerPosition.pixels - innerPosition.minScrollExtent).abs() >
+            precisionErrorTolerance;
     _updateBallisticAnchor(innerPosition, offPath);
     return _OriginalNestedScrollMetrics(
       minScrollExtent: offPath
@@ -258,6 +261,60 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
       correctionOffset: 0,
       devicePixelRatio: _outerPosition!.devicePixelRatio,
     );
+  }
+
+  @override
+  double ballisticOffset(double value, _OriginalNestedScrollPosition target) {
+    final double? outerStart = _ballisticOuterStart;
+    final double? innerStart = _ballisticInnerStart;
+    if (outerStart == null || innerStart == null) {
+      return super.ballisticOffset(value, target);
+    }
+    final _OriginalNestedScrollPosition outer = _outerPosition!;
+    final double delta = value - (outerStart + innerStart);
+    final double outerTarget;
+    final double innerTarget;
+    if (delta >= 0.0) {
+      // Scroll up: clear the body's top overscroll, collapse the header, then
+      // scroll the body.
+      double remaining = delta;
+      double inner = innerStart;
+      if (inner < 0.0) {
+        final double clear = math.min(-inner, remaining);
+        inner += clear;
+        remaining -= clear;
+      }
+      final double outerValue = clampDouble(
+        outerStart + remaining,
+        outer.minScrollExtent,
+        outer.maxScrollExtent,
+      );
+      remaining -= outerValue - outerStart;
+      inner += remaining;
+      outerTarget = outerValue;
+      innerTarget = inner;
+    } else {
+      // Scroll down: the body scrolls back first, then the header expands,
+      // and only then does the body overscroll at its top.
+      double remaining = delta;
+      double inner = innerStart + remaining;
+      if (inner < 0.0) {
+        remaining = inner;
+        inner = 0.0;
+        final double outerValue = clampDouble(
+          outerStart + remaining,
+          outer.minScrollExtent,
+          outer.maxScrollExtent,
+        );
+        remaining -= outerValue - outerStart;
+        inner += remaining;
+        outerTarget = outerValue;
+      } else {
+        outerTarget = outerStart;
+      }
+      innerTarget = inner;
+    }
+    return identical(target, outer) ? outerTarget : innerTarget;
   }
 
   // inner/outer offset -> coordinator offset

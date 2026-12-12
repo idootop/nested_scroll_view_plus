@@ -113,7 +113,7 @@ Widget _buildList(String title) => CustomScrollView(
 
 > Multiple pinned header slivers are supported, in any order. Their collapsible extents and pinned obstructions are aggregated: `outerController.position.maxScrollExtent` only covers the collapsible parts, and the body starts below all pinned headers.
 >
-> The first header sliver is treated specially: if it is **not** a `SliverPersistentHeader`, it stays outside the header group so overscroll-aware slivers such as `CupertinoSliverRefreshControl` still receive overscroll. Keep refresh/loading indicators first; a leading `SliverPersistentHeader` (for example a separate pinned tab bar) is included in the group.
+> The first header sliver is absorbed separately so stretch/overscroll still reaches it; a leading `SliverPersistentHeader` (for example a separate pinned tab bar) is included in the group. A leading `CupertinoSliverRefreshControl` is left completely unwrapped (it asserts if another sliver wraps it), so refresh/loading indicators must be the first header.
 
 ### 3. Accessing the Inner or Outer Scroll Controller
 

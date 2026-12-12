@@ -1,6 +1,8 @@
 ## 4.0.0
 
 - Support multiple pinned header slivers: the body starts below all of them and the outer scroll extent only includes their collapsible parts.
+- Fixed a layout assertion when a `CupertinoSliverRefreshControl` was used together with multiple headers.
+- Fixed `OverscrollBehavior.inner` applying the top overscroll to the outer header instead of the body.
 - **Breaking:** minimum Flutter 3.44 / Dart 3.12. No API changes.
 - Fully synced with Flutter 3.50.3.
 - Example and tests migrated to `material_ui` / `cupertino_ui`; the library still depends only on `flutter/widgets.dart`.
