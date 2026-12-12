@@ -1,6 +1,8 @@
 ## 3.2.0
 
 - Support multiple pinned header slivers: the body starts below all of them and the outer scroll extent only includes their collapsible parts.
+- Fixed a layout assertion when a `CupertinoSliverRefreshControl` was used together with multiple headers.
+- Fixed `OverscrollBehavior.inner` applying the top overscroll to the outer header instead of the body.
 - Minimum Flutter 3.24 / Dart 3.5.
 - Removed the deprecated `package:flutter/material.dart` import; the library now depends only on `package:flutter/widgets.dart`.
 - Synced `OriginalNestedScrollView` with Flutter 3.50.3, including the mid-fling header resize crash fix.

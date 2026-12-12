@@ -40,22 +40,25 @@ class NestedScrollViewOuter extends OriginalNestedScrollView {
     final headerSlivers = headerSliverBuilder(context, bodyIsScrolled);
     assert(headerSlivers.isNotEmpty,
         'headerSliverBuilder must return at least one sliver.');
-    // Keep an overscroll-aware first sliver (e.g.
-    // CupertinoSliverRefreshControl) separate so it still receives the
-    // negative overlap while pulling. A pinned persistent header stays in the
-    // group and is aggregated with the rest.
+    // Absorb the first header separately so stretch/overscroll still reaches
+    // it, and aggregate the remaining headers in the group.
+    //
+    // A leading CupertinoSliverRefreshControl is kept completely unwrapped:
+    // it rebuilds during layout and asserts if another sliver wraps it, so it
+    // has to stay a direct child of the viewport.
     final Widget firstSliver = headerSlivers.first;
-    final bool firstOutside = firstSliver is! SliverPersistentHeader;
+    final bool firstIsRefreshControl =
+        firstSliver.runtimeType.toString() == 'CupertinoSliverRefreshControl';
+    final bool firstOutside =
+        firstIsRefreshControl || firstSliver is! SliverPersistentHeader;
     if (firstOutside) {
       headerSlivers.removeAt(0);
     }
     return <Widget>[
-      if (firstOutside)
-        // ignore: deprecated_member_use_from_same_package
-        OverlapAbsorberPlus(
-          overscrollBehavior: OverscrollBehavior.outer,
-          sliver: firstSliver,
-        ),
+      if (firstIsRefreshControl)
+        firstSliver
+      else if (firstOutside)
+        _HeaderSliverWrapper(sliver: firstSliver),
       if (headerSlivers.isNotEmpty) _HeaderSliverGroup(slivers: headerSlivers),
       SliverFillRemaining(
         child: PrimaryScrollController(
