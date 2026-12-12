@@ -44,6 +44,22 @@ NestedScrollViewPlus(
 
 For additional examples, please visit the [scroll_master](https://github.com/idootop/scroll_master) repository. It includes features such as pull-to-refresh for `NestedScrollView`, combined scrolling for scrollview and tabview, and more.
 
+## ⚠️ Layout Notes
+
+Put pinned UI such as a `TabBar` inside `SliverAppBar.bottom`:
+
+```dart
+SliverAppBar(
+  pinned: true,
+  expandedHeight: 200,
+  bottom: const TabBar(
+    tabs: <Widget>[Tab(text: 'One'), Tab(text: 'Two')],
+  ),
+)
+```
+
+Don't build the tab bar as a separate `SliverPersistentHeader` after the app bar. Only the last header sliver is absorbed, so a separate pinned header makes `outerController.position.maxScrollExtent` count the pinned app bar height and can leave the top of the body under the pinned header.
+
 ## 🚗 Examples
 
 ### 1. Loading Indicator
