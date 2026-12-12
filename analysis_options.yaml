@@ -1,6 +1,9 @@
 analyzer:
   exclude:
     - build/**
+    # `example/` is a standalone app that is run manually; it is not part of
+    # the package and is not analyzed or tested from the package root.
+    - example/**
 include: package:flutter_lints/flutter.yaml
 
 # Additional information about this file can be found at
