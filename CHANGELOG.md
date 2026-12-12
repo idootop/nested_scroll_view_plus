@@ -1,24 +1,17 @@
 ## 4.0.0
 
-**🚨 Breaking Changes**
-
-- The minimum supported Flutter version is now 3.44.0 (Dart 3.12). Stay on the 3.x line if you are on Flutter 3.24–3.43. Flutter 3.44 is the first release with Dart 3.12 (private named parameters) and the standalone `material_ui` package, both of which this release uses.
-- The example and test suite now use the standalone [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) packages. The library itself still only depends on `package:flutter/widgets.dart`, so it keeps working in apps that have not migrated yet.
-
-**✨ Changes**
-
-- Fully synced `OriginalNestedScrollView` with Flutter 3.50.3, including the fling crash fix for a header sliver whose extent changes mid-fling ([flutter/flutter#191130](https://github.com/flutter/flutter/pull/191130)) and the Dart 3.13 private named-parameter initializers.
-- Includes all fixes from 3.2.0: the deprecated `package:flutter/material.dart` import was removed, ballistic activities use `ScrollPosition.shouldIgnorePointer`, and the minimum supported Flutter version was corrected to 3.24.
+- **Breaking:** minimum Flutter 3.44 / Dart 3.12. No API changes.
+- Fully synced with Flutter 3.50.3.
+- Example and tests migrated to `material_ui` / `cupertino_ui`; the library still depends only on `flutter/widgets.dart`.
+- Includes all 3.2.0 fixes.
 
 ## 3.2.0
 
-- Fixed mouse wheel scrolling: it now scrolls in the correct direction, collapses the header before the body, and no longer trips the `activity!.isScrolling` assertion in debug builds. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15) by [@strigePC](https://github.com/strigePC))
-- Fixed the body briefly going under a pinned header, and the scroll distance lost when the outer position sprang back, when a wheel step, drag or fling crosses the header collapse point. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15) by [@strigePC](https://github.com/strigePC))
-- **Behavior change:** while the header is expanded, the outer scroll position's `maxScrollExtent` is now the pinned header collapse extent (`scrollExtent - maxScrollObstructionExtent`), not the full header extent. The remaining scroll is applied to the inner scroll view, so the body stays below pinned headers. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15))
-- Removed the deprecated `package:flutter/material.dart` import. The library now only depends on `package:flutter/widgets.dart`, so it works both in apps that still use the in-SDK Material library and in apps that have migrated to `package:material_ui`.
-- Synced `NestedScrollView` with Flutter 3.50.3, including the fling crash fix for a header sliver whose extent changes mid-fling ([flutter/flutter#191130](https://github.com/flutter/flutter/pull/191130)).
-- Adopted `ScrollPosition.shouldIgnorePointer` when creating ballistic activities, so content stays interactive while an overscroll settles ([flutter/flutter#145848](https://github.com/flutter/flutter/pull/145848)).
-- Corrected the minimum supported Flutter version to 3.24.0 (Dart 3.5). The previous `>=3.22.0` bound was inaccurate: the code uses `ScrollView.hitTestBehavior`, which was added in Flutter 3.24.
+- Minimum Flutter 3.24 / Dart 3.5.
+- Removed the deprecated `package:flutter/material.dart` import; the library now depends only on `package:flutter/widgets.dart`.
+- Synced `OriginalNestedScrollView` with Flutter 3.50.3, including the mid-fling header resize crash fix.
+- Fixed mouse wheel direction and the header/body hand-off across the collapse point. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15))
+- **Behavior change:** outer `maxScrollExtent` now stops at the pinned header collapse extent. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15))
 
 ## 3.1.0
 
