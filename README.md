@@ -46,9 +46,30 @@ For additional examples, please visit the [scroll_master](https://github.com/ido
 
 ## 🚗 Examples
 
-### 1. AppBar + TabBar
+### 1. Loading Indicator
+
+```dart
+NestedScrollViewPlus(
+  overscrollBehavior: OverscrollBehavior.outer,
+  headerSliverBuilder: (context, innerScrolled) => <Widget>[
+    // Place the refresh indicator at the top of the header slivers
+    CupertinoSliverRefreshControl(
+      onRefresh: () async {
+        // fetching data
+      },
+    ),
+    // Add your custom AppBar or other header sliver widgets here.
+  ],
+  // ...
+)
+```
+
+### 2. AppBar + TabBar
 
 Put the tab bar in `SliverAppBar.bottom`:
+
+<details>
+<summary>👉 Example</summary>
 
 ```dart
 DefaultTabController(
@@ -88,25 +109,9 @@ Widget _buildList(String title) => CustomScrollView(
     );
 ```
 
+</details>
+
 > ⚠️ Don't put the tab bar in a separate `SliverPersistentHeader` after the app bar. Only the last header sliver is absorbed, so a separate pinned header makes `outerController.position.maxScrollExtent` include the pinned app bar height and can leave the top of the body under the pinned header.
-
-### 2. Loading Indicator
-
-```dart
-NestedScrollViewPlus(
-  overscrollBehavior: OverscrollBehavior.outer,
-  headerSliverBuilder: (context, innerScrolled) => <Widget>[
-    // Place the refresh indicator at the top of the header slivers
-    CupertinoSliverRefreshControl(
-      onRefresh: () async {
-        // fetching data
-      },
-    ),
-    // Add your custom AppBar or other header sliver widgets here.
-  ],
-  // ...
-)
-```
 
 ### 3. Accessing the Inner or Outer Scroll Controller
 
