@@ -27,10 +27,8 @@ part 'nested_scroll_view_plus.dart';
 /// [SliverAppBar.forceElevated] property to ensure that the app bar shows a
 /// shadow, since it would otherwise not necessarily be aware that it had
 /// content ostensibly below it.
-typedef OriginalNestedScrollViewHeaderSliversBuilder = List<Widget> Function(
-  BuildContext context,
-  bool innerBoxIsScrolled,
-);
+typedef OriginalNestedScrollViewHeaderSliversBuilder =
+    List<Widget> Function(BuildContext context, bool innerBoxIsScrolled);
 
 /// A scrolling view inside of which can be nested other scrolling views, with
 /// their scroll positions being intrinsically linked.
@@ -618,9 +616,8 @@ class _OriginalNestedScrollMetrics extends FixedScrollMetrics {
   final double correctionOffset;
 }
 
-typedef _OriginalNestedScrollActivityGetter = ScrollActivity Function(
-  _OriginalNestedScrollPosition position,
-);
+typedef _OriginalNestedScrollActivityGetter =
+    ScrollActivity Function(_OriginalNestedScrollPosition position);
 
 class _OriginalNestedScrollCoordinator
     implements ScrollActivityDelegate, ScrollHoldController {

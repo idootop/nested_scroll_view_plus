@@ -26,7 +26,7 @@ jobs:
           - "3.50.3"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -37,27 +37,28 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # The committed lockfile was refreshed with a newer stable SDK.
-          # On the minimum version, re-resolve it so material_ui and other dev
-          # dependencies resolve to versions that still support Flutter 3.44.
+          # `example/` is a standalone app that we run manually. Keep it out
+          # of the CI resolution: pub versions before 3.7 always resolve an
+          # `example/` directory, so hide it instead of using --no-example.
+          mv example .example-disabled
           if [ "${{ matrix.flutter-version }}" = "3.44.9" ]; then
-            rm -f pubspec.lock example/pubspec.lock
+            # The committed lockfile was refreshed with a newer stable SDK.
+            rm -f pubspec.lock
             flutter pub get
-            cd example && flutter pub get
           else
             # Exercise the newest allowed versions of the dev dependencies.
             flutter pub upgrade
-            cd example && flutter pub upgrade
           fi
+          mv .example-disabled example
 
       # Formatting is enforced with the formatter of the latest stable SDK;
       # older Dart formatters can produce slightly different output.
       - name: Check formatting
         if: matrix.flutter-version == '3.50.3'
-        run: dart format --output=none --set-exit-if-changed lib test example/lib
+        run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Analyze
-        run: flutter analyze
+        run: flutter analyze --no-pub
 
       - name: Run tests
         run: flutter test
