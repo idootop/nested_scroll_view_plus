@@ -44,17 +44,17 @@ void main() {
         tester,
         headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
             <Widget>[
-          CupertinoSliverRefreshControl(
-            onRefresh: () async {
-              refreshed = true;
-            },
-          ),
-          const SliverAppBar(
-            pinned: true,
-            expandedHeight: expandedHeight,
-            title: Text('header'),
-          ),
-        ],
+              CupertinoSliverRefreshControl(
+                onRefresh: () async {
+                  refreshed = true;
+                },
+              ),
+              const SliverAppBar(
+                pinned: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+              ),
+            ],
       );
 
       await view.drag(300, PointerDeviceKind.touch);
@@ -116,32 +116,32 @@ void main() {
                     ),
                     headerSliverBuilder:
                         (BuildContext context, bool innerScrolled) => <Widget>[
-                      CupertinoSliverRefreshControl(
-                        onRefresh: () async {
-                          refreshed = true;
-                          await Future<void>.delayed(
-                            const Duration(seconds: 1),
-                          );
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Refreshed'),
-                                duration: Duration(milliseconds: 500),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                      const SliverAppBar(
-                        pinned: true,
-                        expandedHeight: expandedHeight,
-                        title: Text('header'),
-                      ),
-                      const SliverPersistentHeader(
-                        pinned: true,
-                        delegate: _PinnedHeaderDelegate(48),
-                      ),
-                    ],
+                          CupertinoSliverRefreshControl(
+                            onRefresh: () async {
+                              refreshed = true;
+                              await Future<void>.delayed(
+                                const Duration(seconds: 1),
+                              );
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Refreshed'),
+                                    duration: Duration(milliseconds: 500),
+                                  ),
+                                );
+                              }
+                            },
+                          ),
+                          const SliverAppBar(
+                            pinned: true,
+                            expandedHeight: expandedHeight,
+                            title: Text('header'),
+                          ),
+                          const SliverPersistentHeader(
+                            pinned: true,
+                            delegate: _PinnedHeaderDelegate(48),
+                          ),
+                        ],
                     body: CustomScrollView(
                       physics: const BouncingScrollPhysics(
                         parent: AlwaysScrollableScrollPhysics(),
