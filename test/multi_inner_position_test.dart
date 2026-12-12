@@ -178,4 +178,56 @@ void main() {
     expect(view.outer, view.outerMax);
     expect(view.inner, greaterThan(savedInner));
   });
+
+  testWidgets(
+    'a downward fling from a restored tab keeps the header expanded',
+    (tester) async {
+      final view = await TestView.pump(
+        tester,
+        bodyTopMin: kToolbarHeight + kTextTabBarHeight,
+        homeWrapper: (Widget home) =>
+            DefaultTabController(length: 2, child: home),
+        headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+            <Widget>[
+          const SliverAppBar(
+            pinned: true,
+            expandedHeight: expandedHeight,
+            title: Text('header'),
+            bottom: TabBar(
+              tabs: <Widget>[
+                Tab(text: 'one'),
+                Tab(text: 'two'),
+              ],
+            ),
+          ),
+        ],
+        body: TabBarView(
+          children: <Widget>[
+            listBody(prefix: 'a', key: const PageStorageKey<String>('a')),
+            listBody(prefix: 'b', key: const PageStorageKey<String>('b')),
+          ],
+        ),
+      );
+
+      // Restore tab 1 while the header is expanded.
+      await view.wheel(300);
+      await tester.tap(find.byType(Tab).at(1));
+      await view.settle();
+      await view.drag(300, PointerDeviceKind.touch);
+      await tester.tap(find.byType(Tab).at(0));
+      await view.settle();
+      final savedInner = view.inner;
+      expect(view.outer, 0);
+      expect(savedInner, 300 - view.outerMax);
+
+      // Scrolling the body back to the top must not collapse the header.
+      await tester.flingFrom(view.center, const Offset(0, 100), 1500);
+      await tester.pump();
+      expect(view.outer, 0);
+      expect(view.inner, lessThan(savedInner));
+      await view.settle();
+      expect(view.outer, 0);
+      expect(view.inner, lessThan(savedInner));
+    },
+  );
 }

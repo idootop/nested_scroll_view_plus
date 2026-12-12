@@ -212,9 +212,11 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
       );
     }
     final _OriginalNestedScrollPosition outer = _outerPosition!;
+    // The body can have an offset while the header is fully or partly
+    // expanded; both are off the regular "body only scrolls when collapsed"
+    // path and need the anchored ballistic mapping.
     final bool offPath =
-        outer.pixels > outer.minScrollExtent + precisionErrorTolerance &&
-            outer.pixels < outer.maxScrollExtent - precisionErrorTolerance &&
+        outer.pixels < outer.maxScrollExtent - precisionErrorTolerance &&
             innerPosition.pixels >
                 innerPosition.minScrollExtent + precisionErrorTolerance;
     _updateBallisticAnchor(innerPosition, offPath);
