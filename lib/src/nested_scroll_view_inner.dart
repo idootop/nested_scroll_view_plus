@@ -211,11 +211,24 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
         devicePixelRatio: _outerPosition!.devicePixelRatio,
       );
     }
+    final _OriginalNestedScrollPosition outer = _outerPosition!;
+    final bool offPath =
+        outer.pixels > outer.minScrollExtent + precisionErrorTolerance &&
+            outer.pixels < outer.maxScrollExtent - precisionErrorTolerance &&
+            innerPosition.pixels >
+                innerPosition.minScrollExtent + precisionErrorTolerance;
+    _updateBallisticAnchor(innerPosition, offPath);
     return _OriginalNestedScrollMetrics(
-      minScrollExtent: _outerPosition!.minScrollExtent,
-      maxScrollExtent: _outerPosition!.maxScrollExtent +
-          (innerPosition.maxScrollExtent - innerPosition.minScrollExtent),
-      pixels: unnestOffset(innerPosition.pixels, innerPosition),
+      minScrollExtent: offPath
+          ? outer.minScrollExtent + innerPosition.minScrollExtent
+          : outer.minScrollExtent,
+      maxScrollExtent: offPath
+          ? outer.maxScrollExtent + innerPosition.maxScrollExtent
+          : outer.maxScrollExtent +
+              (innerPosition.maxScrollExtent - innerPosition.minScrollExtent),
+      pixels: offPath
+          ? outer.pixels + innerPosition.pixels
+          : unnestOffset(innerPosition.pixels, innerPosition),
       viewportDimension: _outerPosition!.viewportDimension,
       axisDirection: _outerPosition!.axisDirection,
       minRange: 0,
@@ -234,8 +247,9 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
         _outerPosition!.maxScrollExtent,
       );
     }
-    // outer is scrolling
-    if (_outerPosition!.maxScrollExtent - _outerPosition!.pixels >
+    // Outer is scrolling and the body has not scrolled yet.
+    if (value == source.minScrollExtent &&
+        _outerPosition!.maxScrollExtent - _outerPosition!.pixels >
             precisionErrorTolerance &&
         (_outerPosition!.pixels - _outerPosition!.minScrollExtent) >
             precisionErrorTolerance) {
@@ -399,7 +413,7 @@ class _NestedBallisticScrollActivityInner extends BallisticScrollActivity {
 
   @override
   bool applyMoveTo(double value) {
-    return super.applyMoveTo(coordinator.nestOffset(value, delegate));
+    return super.applyMoveTo(coordinator.ballisticOffset(value, delegate));
   }
 }
 

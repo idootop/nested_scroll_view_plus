@@ -690,6 +690,55 @@ class _OriginalNestedScrollCoordinator
     _onHasScrolledBodyChanged();
   }
 
+  double? _ballisticOuterStart;
+  double? _ballisticInnerStart;
+
+  void _updateBallisticAnchor(
+    _OriginalNestedScrollPosition innerPosition,
+    bool offPath,
+  ) {
+    if (offPath) {
+      _ballisticOuterStart = _outerPosition!.pixels;
+      _ballisticInnerStart = innerPosition.pixels;
+    } else {
+      _ballisticOuterStart = null;
+      _ballisticInnerStart = null;
+    }
+  }
+
+  /// Maps a composite ballistic offset to [target]'s own offset.
+  ///
+  /// The regular [nestOffset] mapping assumes that the body is only scrolled
+  /// while the header is collapsed. A restored tab can have both a partly
+  /// collapsed header and a scrolled body, so the ballistic keeps the two
+  /// offsets it started with and moves the header out of the way first.
+  double ballisticOffset(
+    double value,
+    _OriginalNestedScrollPosition target,
+  ) {
+    final double? outerStart = _ballisticOuterStart;
+    final double? innerStart = _ballisticInnerStart;
+    if (outerStart == null || innerStart == null) {
+      return nestOffset(value, target);
+    }
+    final _OriginalNestedScrollPosition outer = _outerPosition!;
+    final double delta = value - (outerStart + innerStart);
+    final double outerTarget;
+    final double innerTarget;
+    if (delta >= 0.0) {
+      outerTarget = clampDouble(
+        outerStart + delta,
+        outer.minScrollExtent,
+        outer.maxScrollExtent,
+      );
+      innerTarget = innerStart + delta - (outerTarget - outerStart);
+    } else {
+      innerTarget = math.max(innerStart + delta, 0.0);
+      outerTarget = outerStart + (delta - (innerTarget - innerStart));
+    }
+    return identical(target, outer) ? outerTarget : innerTarget;
+  }
+
   ScrollDirection get userScrollDirection => _userScrollDirection;
   ScrollDirection _userScrollDirection = ScrollDirection.idle;
 
