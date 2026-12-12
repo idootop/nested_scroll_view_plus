@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nested_scroll_view_plus/nested_scroll_view_plus.dart';
 
@@ -41,7 +41,7 @@ class TestView {
     OverscrollBehavior behavior = OverscrollBehavior.outer,
     ScrollPhysics? physics,
     List<Widget> Function(BuildContext context, bool innerScrolled)?
-        headerSliverBuilder,
+    headerSliverBuilder,
     Widget? body,
     Widget Function(Widget home)? homeWrapper,
     double bodyTopMin = kToolbarHeight,
@@ -52,14 +52,15 @@ class TestView {
         key: key,
         physics: physics,
         overscrollBehavior: behavior,
-        headerSliverBuilder: headerSliverBuilder ??
+        headerSliverBuilder:
+            headerSliverBuilder ??
             (BuildContext context, bool innerScrolled) => <Widget>[
-                  const SliverAppBar(
-                    pinned: true,
-                    expandedHeight: expandedHeight,
-                    title: Text('header'),
-                  ),
-                ],
+              const SliverAppBar(
+                pinned: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+              ),
+            ],
         body: body ?? listBody(),
       ),
     );
@@ -94,9 +95,13 @@ class TestView {
 
   double get bodyTop => _tester.getTopLeft(find.byType(CustomScrollView)).dy;
 
-  Iterable<double> get bodyTops =>
-      find.byType(CustomScrollView).evaluate().map((Element element) =>
-          (element.renderObject! as RenderBox).localToGlobal(Offset.zero).dy);
+  Iterable<double> get bodyTops => find
+      .byType(CustomScrollView)
+      .evaluate()
+      .map(
+        (Element element) =>
+            (element.renderObject! as RenderBox).localToGlobal(Offset.zero).dy,
+      );
 
   Future<void> wheel(double dy) async {
     final pointer = TestPointer(1, PointerDeviceKind.mouse)..hover(center);

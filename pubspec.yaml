@@ -2,17 +2,18 @@ name: nested_scroll_view_plus
 description: An enhanced NestedScrollView offering overscroll support for both the nested and parent scroll views, ensuring a seamless scrolling experience.
 homepage: https://github.com/idootop/nested_scroll_view_plus
 
-version: 3.2.0
+version: 4.0.0
 
 environment:
-  sdk: ^3.5.0
-  flutter: ">=3.24.0"
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
 
 dependencies:
   flutter:
     sdk: flutter
 
 dev_dependencies:
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  material_ui: ^1.0.0

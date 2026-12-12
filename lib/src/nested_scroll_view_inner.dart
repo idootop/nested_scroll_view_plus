@@ -20,10 +20,12 @@ class NestedScrollViewInner extends OriginalNestedScrollView {
   final bool pushPinnedHeaderSlivers;
 
   static OriginalOverlapAbsorberHandle sliverOverlapAbsorberHandleFor(
-      BuildContext context) {
-    final _OriginalInheritedNestedScrollView? target =
-        context.dependOnInheritedWidgetOfExactType<
-            _OriginalInheritedNestedScrollView>();
+    BuildContext context,
+  ) {
+    final _OriginalInheritedNestedScrollView? target = context
+        .dependOnInheritedWidgetOfExactType<
+          _OriginalInheritedNestedScrollView
+        >();
     assert(
       target != null,
       'OriginalNestedScrollView.sliverOverlapAbsorberHandleFor must be called with a context that contains a OriginalNestedScrollView.',
@@ -38,8 +40,10 @@ class NestedScrollViewInner extends OriginalNestedScrollView {
     bool bodyIsScrolled,
   ) {
     final headerSlivers = headerSliverBuilder(context, bodyIsScrolled);
-    assert(headerSlivers.isNotEmpty,
-        'headerSliverBuilder must return at least one sliver.');
+    assert(
+      headerSlivers.isNotEmpty,
+      'headerSliverBuilder must return at least one sliver.',
+    );
     final lastSliver = headerSlivers.removeLast();
     return <Widget>[
       ...headerSlivers,
@@ -81,10 +85,10 @@ class NestedScrollViewInnerState extends NestedScrollViewStatePlus {
     );
     final ScrollPhysics scrollPhysics =
         widget.physics?.applyTo(defaultPhysics) ??
-            widget.scrollBehavior
-                ?.getScrollPhysics(context)
-                .applyTo(defaultPhysics) ??
-            defaultPhysics;
+        widget.scrollBehavior
+            ?.getScrollPhysics(context)
+            .applyTo(defaultPhysics) ??
+        defaultPhysics;
 
     return _OriginalInheritedNestedScrollView(
       state: this,
@@ -96,7 +100,8 @@ class NestedScrollViewInnerState extends NestedScrollViewStatePlus {
             scrollDirection: widget.scrollDirection,
             reverse: widget.reverse,
             physics: scrollPhysics,
-            scrollBehavior: widget.scrollBehavior ??
+            scrollBehavior:
+                widget.scrollBehavior ??
                 ScrollConfiguration.of(context).copyWith(scrollbars: false),
             controller: _coordinator!._outerController,
             slivers: widget._buildSlivers(
@@ -143,12 +148,14 @@ class _NestedScrollControllerInner extends _OriginalNestedScrollController {
 
   Iterable<_OriginalNestedScrollPosition> get _debugNestedPositions {
     return Iterable.castFrom<ScrollPosition, _OriginalNestedScrollPosition>(
-        positions);
+      positions,
+    );
   }
 
   Iterable<_OriginalNestedScrollPosition> get _releaseNestedPositions sync* {
     yield* Iterable.castFrom<ScrollPosition, _OriginalNestedScrollPosition>(
-        positions);
+      positions,
+    );
   }
 }
 
@@ -175,7 +182,9 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
   // ignore: unused_element
   _OriginalNestedScrollPosition? get _innerPosition {
     if (!_innerController.hasClients ||
-        _innerController.nestedPositions.isEmpty) return null;
+        _innerController.nestedPositions.isEmpty) {
+      return null;
+    }
     _OriginalNestedScrollPosition? innerPosition;
     if (userScrollDirection != ScrollDirection.idle) {
       for (final _OriginalNestedScrollPosition position in _innerPositions) {
@@ -194,7 +203,9 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
 
   @override
   _OriginalNestedScrollMetrics _getMetrics(
-      _OriginalNestedScrollPosition innerPosition, double velocity) {
+    _OriginalNestedScrollPosition innerPosition,
+    double velocity,
+  ) {
     // Outer or inner can be queried during layout before applyContentDimensions
     // has finished. Returning degenerate metrics avoids reading null scroll
     // extents; the ballistic activity is recomputed once dimensions arrive.
@@ -213,7 +224,8 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
     }
     return _OriginalNestedScrollMetrics(
       minScrollExtent: _outerPosition!.minScrollExtent,
-      maxScrollExtent: _outerPosition!.maxScrollExtent +
+      maxScrollExtent:
+          _outerPosition!.maxScrollExtent +
           (innerPosition.maxScrollExtent - innerPosition.minScrollExtent),
       pixels: unnestOffset(innerPosition.pixels, innerPosition),
       viewportDimension: _outerPosition!.viewportDimension,
@@ -290,8 +302,10 @@ class _NestedScrollCoordinatorInner extends _OriginalNestedScrollCoordinator {
       double remainingDelta = delta;
       // apply remaining delta to top overflow inner(clamped) first
       for (final position in _innerPositions) {
-        if (position.pixels < position.minScrollExtent // top overflow
-            &&
+        if (position.pixels <
+                position
+                    .minScrollExtent // top overflow
+                    &&
             remainingDelta < 0) {
           remainingDelta = position.applyClampedDragUpdate(remainingDelta);
         }
@@ -367,8 +381,12 @@ class _NestedScrollPositionInner extends _OriginalNestedScrollPosition {
           activity?.shouldIgnorePointer ?? true,
         );
       case _OriginalNestedBallisticScrollActivityMode.independent:
-        return BallisticScrollActivity(this, simulation, context.vsync,
-            activity?.shouldIgnorePointer ?? true);
+        return BallisticScrollActivity(
+          this,
+          simulation,
+          context.vsync,
+          activity?.shouldIgnorePointer ?? true,
+        );
     }
   }
 }
@@ -414,16 +432,16 @@ class _NestedOuterBallisticScrollActivityInner
   );
   @override
   void resetActivity() {
-    delegate.beginActivity(coordinator.createOuterBallisticScrollActivity(
-      velocity,
-    ));
+    delegate.beginActivity(
+      coordinator.createOuterBallisticScrollActivity(velocity),
+    );
   }
 
   @override
   void applyNewDimensions() {
-    delegate.beginActivity(coordinator.createOuterBallisticScrollActivity(
-      velocity,
-    ));
+    delegate.beginActivity(
+      coordinator.createOuterBallisticScrollActivity(velocity),
+    );
   }
 }
 
@@ -439,23 +457,22 @@ class _NestedInnerBallisticScrollActivityInner
 
   @override
   void resetActivity() {
-    delegate.beginActivity(coordinator.createInnerBallisticScrollActivity(
-      delegate,
-      velocity,
-    ));
+    delegate.beginActivity(
+      coordinator.createInnerBallisticScrollActivity(delegate, velocity),
+    );
   }
 
   @override
   void applyNewDimensions() {
-    delegate.beginActivity(coordinator.createInnerBallisticScrollActivity(
-      delegate,
-      velocity,
-    ));
+    delegate.beginActivity(
+      coordinator.createInnerBallisticScrollActivity(delegate, velocity),
+    );
   }
 }
 
 @Deprecated(
-    'As of version 2.0, wrapping child components with this widget is no longer required. Please remove the wrap from your child components')
+  'As of version 2.0, wrapping child components with this widget is no longer required. Please remove the wrap from your child components',
+)
 class SliverOverlapAbsorberInner extends OriginalSliverOverlapAbsorber {
   const SliverOverlapAbsorberInner({
     super.key,
@@ -465,20 +482,16 @@ class SliverOverlapAbsorberInner extends OriginalSliverOverlapAbsorber {
 
   @override
   OriginalRenderSliverOverlapAbsorber createRenderObject(BuildContext context) {
-    return RenderSliverOverlapAbsorberInner(
-      handle: handle,
-    );
+    return RenderSliverOverlapAbsorberInner(handle: handle);
   }
 }
 
 @Deprecated(
-    'As of version 2.0, wrapping child components with this widget is no longer required. Please remove the wrap from your child components')
+  'As of version 2.0, wrapping child components with this widget is no longer required. Please remove the wrap from your child components',
+)
 class RenderSliverOverlapAbsorberInner
     extends OriginalRenderSliverOverlapAbsorber {
-  RenderSliverOverlapAbsorberInner({
-    required super.handle,
-    super.sliver,
-  });
+  RenderSliverOverlapAbsorberInner({required super.handle, super.sliver});
 
   @override
   void performLayout() {
@@ -507,7 +520,8 @@ class RenderSliverOverlapAbsorberInner
 }
 
 @Deprecated(
-    'No longer needed as of v2.0. Remove the Injector widget from atop your scroll views.')
+  'No longer needed as of v2.0. Remove the Injector widget from atop your scroll views.',
+)
 class SliverOverlapInjectorInner extends OriginalSliverOverlapInjector {
   const SliverOverlapInjectorInner({
     super.key,
@@ -517,17 +531,14 @@ class SliverOverlapInjectorInner extends OriginalSliverOverlapInjector {
 
   @override
   OriginalRenderSliverOverlapInjector createRenderObject(BuildContext context) {
-    return RenderSliverOverlapInjectorInner(
-      handle: handle,
-    );
+    return RenderSliverOverlapInjectorInner(handle: handle);
   }
 }
 
 @Deprecated(
-    'No longer needed as of v2.0. Remove the Injector widget from atop your scroll views.')
+  'No longer needed as of v2.0. Remove the Injector widget from atop your scroll views.',
+)
 class RenderSliverOverlapInjectorInner
     extends OriginalRenderSliverOverlapInjector {
-  RenderSliverOverlapInjectorInner({
-    required super.handle,
-  });
+  RenderSliverOverlapInjectorInner({required super.handle});
 }

@@ -17,7 +17,10 @@ class _ShrinkingHeaderDelegate extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(
-      BuildContext context, double shrinkOffset, bool overlapsContent) {
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
     return const SizedBox.expand();
   }
 
@@ -59,16 +62,14 @@ void main() {
                 OriginalSliverOverlapAbsorber(
                   handle:
                       OriginalNestedScrollView.sliverOverlapAbsorberHandleFor(
-                    context,
-                  ),
+                        context,
+                      ),
                   sliver: ValueListenableBuilder<bool>(
                     valueListenable: scrolledDown,
                     builder: (context, down, child) {
                       return SliverPersistentHeader(
                         pinned: true,
-                        delegate: _ShrinkingHeaderDelegate(
-                          down ? 80.0 : 340.0,
-                        ),
+                        delegate: _ShrinkingHeaderDelegate(down ? 80.0 : 340.0),
                       );
                     },
                   ),
@@ -79,17 +80,15 @@ void main() {
                   physics: const ClampingScrollPhysics(),
                   slivers: <Widget>[
                     OriginalSliverOverlapInjector(
-                      handle: OriginalNestedScrollView
-                          .sliverOverlapAbsorberHandleFor(
-                        context,
-                      ),
+                      handle:
+                          OriginalNestedScrollView.sliverOverlapAbsorberHandleFor(
+                            context,
+                          ),
                     ),
                     SliverList(
                       delegate: SliverChildBuilderDelegate(
-                        (context, index) => SizedBox(
-                          height: 50.0,
-                          child: Text('Item $index'),
-                        ),
+                        (context, index) =>
+                            SizedBox(height: 50.0, child: Text('Item $index')),
                         childCount: 40,
                       ),
                     ),
@@ -108,7 +107,8 @@ void main() {
         expect(
           outer.pixels,
           inInclusiveRange(outer.minScrollExtent, outer.maxScrollExtent),
-          reason: 'the outer position should settle back within range instead '
+          reason:
+              'the outer position should settle back within range instead '
               'of staying stuck at a value from before the header resized',
         );
       }

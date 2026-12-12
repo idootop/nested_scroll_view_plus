@@ -13,8 +13,17 @@ concurrency:
 
 jobs:
   test:
+    name: Flutter ${{ matrix.flutter-version }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        flutter-version:
+          # Minimum supported version of the 4.x line.
+          - "3.44.9"
+          # Current stable. Bump this when a new stable is released.
+          - "3.50.3"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,21 +32,32 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: ${{ matrix.flutter-version }}
           cache: true
 
       - name: Install dependencies
         run: |
-          flutter pub get
-          cd example
-          flutter pub get
+          # The committed lockfile was refreshed with a newer stable SDK.
+          # On the minimum version, re-resolve it so material_ui and other dev
+          # dependencies resolve to versions that still support Flutter 3.44.
+          if [ "${{ matrix.flutter-version }}" = "3.44.9" ]; then
+            rm -f pubspec.lock example/pubspec.lock
+            flutter pub get
+            cd example && flutter pub get
+          else
+            # Exercise the newest allowed versions of the dev dependencies.
+            flutter pub upgrade
+            cd example && flutter pub upgrade
+          fi
 
+      # Formatting is enforced with the formatter of the latest stable SDK;
+      # older Dart formatters can produce slightly different output.
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed lib test
+        if: matrix.flutter-version == '3.50.3'
+        run: dart format --output=none --set-exit-if-changed lib test example/lib
 
-      # The Flutter 3.50 SDK reports `package:flutter/material.dart`
-      # deprecation infos for the existing code base, so keep infos non-fatal.
       - name: Analyze
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze
 
       - name: Run tests
         run: flutter test

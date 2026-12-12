@@ -35,7 +35,7 @@ class NestedScrollViewPlus extends StatelessWidget {
   ///
   // ignore: use_key_in_widget_constructors
   const NestedScrollViewPlus({
-    Key? key,
+    this._key,
     this.controller,
     this.scrollDirection = Axis.vertical,
     this.reverse = false,
@@ -49,7 +49,7 @@ class NestedScrollViewPlus extends StatelessWidget {
     this.scrollBehavior,
     this.overscrollBehavior = OverscrollBehavior.outer,
     this.pushPinnedHeaderSlivers = false,
-  }) : _key = key;
+  });
 
   final Key? _key;
   final ScrollController? controller;
@@ -106,9 +106,12 @@ class NestedScrollViewPlus extends StatelessWidget {
   }
 
   static OriginalOverlapAbsorberHandle sliverOverlapAbsorberHandleFor(
-      BuildContext context) {
-    final target = context.dependOnInheritedWidgetOfExactType<
-        _OriginalInheritedNestedScrollView>();
+    BuildContext context,
+  ) {
+    final target = context
+        .dependOnInheritedWidgetOfExactType<
+          _OriginalInheritedNestedScrollView
+        >();
     assert(
       target != null,
       'OriginalNestedScrollView.sliverOverlapAbsorberHandleFor must be called with a context that contains a OriginalNestedScrollView.',
@@ -118,14 +121,15 @@ class NestedScrollViewPlus extends StatelessWidget {
 }
 
 @Deprecated(
-    'As of version 2.0, wrapping child components with this widget is no longer required. Please remove the wrap from your child components')
+  'As of version 2.0, wrapping child components with this widget is no longer required. Please remove the wrap from your child components',
+)
 class SliverOverlapAbsorberPlus extends OriginalSliverOverlapAbsorber {
   const SliverOverlapAbsorberPlus({
     super.key,
     required super.handle,
     super.sliver,
-    OverscrollBehavior overscrollBehavior = OverscrollBehavior.outer,
-  }) : _overscrollBehavior = overscrollBehavior;
+    this._overscrollBehavior = OverscrollBehavior.outer,
+  });
 
   final OverscrollBehavior _overscrollBehavior;
 
@@ -138,7 +142,8 @@ class SliverOverlapAbsorberPlus extends OriginalSliverOverlapAbsorber {
 }
 
 @Deprecated(
-    'As of version 2.0, wrapping child components with this widget is no longer required. Please remove the wrap from your child components')
+  'As of version 2.0, wrapping child components with this widget is no longer required. Please remove the wrap from your child components',
+)
 class OverlapAbsorberPlus extends StatelessWidget {
   const OverlapAbsorberPlus({
     super.key,
@@ -153,23 +158,22 @@ class OverlapAbsorberPlus extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverOverlapAbsorberPlus(
       overscrollBehavior: overscrollBehavior,
-      handle: NestedScrollViewPlus.sliverOverlapAbsorberHandleFor(
-        context,
-      ),
+      handle: NestedScrollViewPlus.sliverOverlapAbsorberHandleFor(context),
       sliver: sliver,
     );
   }
 }
 
 @Deprecated(
-    'No longer needed as of v2.0. Remove the Injector widget from atop your scroll views.')
+  'No longer needed as of v2.0. Remove the Injector widget from atop your scroll views.',
+)
 class SliverOverlapInjectorPlus extends OriginalSliverOverlapInjector {
   const SliverOverlapInjectorPlus({
     super.key,
     required super.handle,
     super.sliver,
-    OverscrollBehavior overscrollBehavior = OverscrollBehavior.outer,
-  }) : _overscrollBehavior = overscrollBehavior;
+    this._overscrollBehavior = OverscrollBehavior.outer,
+  });
 
   final OverscrollBehavior _overscrollBehavior;
 
@@ -182,7 +186,8 @@ class SliverOverlapInjectorPlus extends OriginalSliverOverlapInjector {
 }
 
 @Deprecated(
-    'No longer needed as of v2.0. Remove the Injector widget from atop your scroll views.')
+  'No longer needed as of v2.0. Remove the Injector widget from atop your scroll views.',
+)
 class OverlapInjectorPlus extends StatelessWidget {
   const OverlapInjectorPlus({
     super.key,

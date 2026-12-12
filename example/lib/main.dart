@@ -1,7 +1,7 @@
 // ignore_for_file: avoid_print
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nested_scroll_view_plus/nested_scroll_view_plus.dart';
 
 void main() => runApp(myAPP());
@@ -32,12 +32,7 @@ class _ExampleState extends State<Example> {
             // Your App Bar Here
             const MySliverAppBar(),
           ],
-          body: TabBarView(
-            children: [
-              _tabView(),
-              _tabView(true),
-            ],
-          ),
+          body: TabBarView(children: [_tabView(), _tabView(true)]),
         ),
       ),
     );
@@ -54,40 +49,42 @@ class _ExampleState extends State<Example> {
         final innerController = myKey.currentState!.innerController;
         if (innerController.positions.length == 1) {
           print(
-              'Scrolling inner nested scrollview: ${innerController.offset} max: ${innerController.position.maxScrollExtent}');
+            'Scrolling inner nested scrollview: ${innerController.offset} max: ${innerController.position.maxScrollExtent}',
+          );
         }
       });
       myKey.currentState?.outerController.addListener(() {
         final outerController = myKey.currentState!.outerController;
         if (outerController.positions.length == 1) {
           print(
-              'Scrolling outer nested scrollview: ${outerController.offset} max: ${outerController.position.maxScrollExtent}  min: ${outerController.position.minScrollExtent}');
+            'Scrolling outer nested scrollview: ${outerController.offset} max: ${outerController.position.maxScrollExtent}  min: ${outerController.position.minScrollExtent}',
+          );
         }
       });
     });
   }
 
   Widget _tabView([bool reverse = false]) => CustomScrollView(
-        key: PageStorageKey<String>('$reverse'),
-        physics: const BouncingScrollPhysics(
-          parent: AlwaysScrollableScrollPhysics(),
-        ),
-        slivers: <Widget>[
-          SliverFixedExtentList(
-            delegate: SliverChildBuilderDelegate(
-              (_, index) => Container(
-                key: Key('$reverse-$index'),
-                color: index.isEven ? Colors.white : Colors.grey[100],
-                child: Center(
-                  child: Text('ListTile ${reverse ? 20 - index : index + 1}'),
-                ),
-              ),
-              childCount: 20,
+    key: PageStorageKey<String>('$reverse'),
+    physics: const BouncingScrollPhysics(
+      parent: AlwaysScrollableScrollPhysics(),
+    ),
+    slivers: <Widget>[
+      SliverFixedExtentList(
+        delegate: SliverChildBuilderDelegate(
+          (_, index) => Container(
+            key: Key('$reverse-$index'),
+            color: index.isEven ? Colors.white : Colors.grey[100],
+            child: Center(
+              child: Text('ListTile ${reverse ? 20 - index : index + 1}'),
             ),
-            itemExtent: 60,
           ),
-        ],
-      );
+          childCount: 20,
+        ),
+        itemExtent: 60,
+      ),
+    ],
+  );
 }
 
 class MySliverAppBar extends StatelessWidget {
@@ -131,18 +128,18 @@ class MySliverAppBar extends StatelessWidget {
   }
 }
 
-myAPP() => SafeArea(
-      top: true,
-      child: MaterialApp(
-        theme: ThemeData.light(useMaterial3: true).copyWith(
-          primaryColor: Colors.black,
-          tabBarTheme: const TabBarThemeData(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
-          ),
-          appBarTheme: const AppBarTheme(backgroundColor: Colors.black),
-        ),
-        home: const Example(),
+Widget myAPP() => SafeArea(
+  top: true,
+  child: MaterialApp(
+    theme: ThemeData.light(useMaterial3: true).copyWith(
+      primaryColor: Colors.black,
+      tabBarTheme: const TabBarThemeData(
+        labelColor: Colors.white,
+        unselectedLabelColor: Colors.white70,
+        indicatorColor: Colors.white,
       ),
-    );
+      appBarTheme: const AppBarTheme(backgroundColor: Colors.black),
+    ),
+    home: const Example(),
+  ),
+);

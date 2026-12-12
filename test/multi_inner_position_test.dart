@@ -1,40 +1,39 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_utils.dart';
 
 void main() {
-  testWidgets(
-    'multiple attached inner positions scroll together',
-    (tester) async {
-      final view = await TestView.pump(
-        tester,
-        body: IndexedStack(
-          children: <Widget>[
-            listBody(prefix: 'a'),
-            listBody(prefix: 'b'),
-          ],
-        ),
-      );
+  testWidgets('multiple attached inner positions scroll together', (
+    tester,
+  ) async {
+    final view = await TestView.pump(
+      tester,
+      body: IndexedStack(
+        children: <Widget>[
+          listBody(prefix: 'a'),
+          listBody(prefix: 'b'),
+        ],
+      ),
+    );
 
-      // Both scroll views inherit the inner controller through the
-      // PrimaryScrollController, so the coordinator sees two inner positions.
-      expect(view.innerPositionCount, 2);
+    // Both scroll views inherit the inner controller through the
+    // PrimaryScrollController, so the coordinator sees two inner positions.
+    expect(view.innerPositionCount, 2);
 
-      await view.wheel(100);
-      expect(view.outer, 100);
-      expect(view.innerOffsets, <double>[0, 0]);
+    await view.wheel(100);
+    expect(view.outer, 100);
+    expect(view.innerOffsets, <double>[0, 0]);
 
-      await view.wheel(100);
-      expect(view.outer, collapsedExtent);
-      expect(view.innerOffsets, <double>[56, 56]);
-      expect(view.bodyTop, kToolbarHeight);
+    await view.wheel(100);
+    expect(view.outer, collapsedExtent);
+    expect(view.innerOffsets, <double>[56, 56]);
+    expect(view.bodyTop, kToolbarHeight);
 
-      await view.wheel(100);
-      expect(view.outer, collapsedExtent);
-      expect(view.innerOffsets, <double>[156, 156]);
-    },
-  );
+    await view.wheel(100);
+    expect(view.outer, collapsedExtent);
+    expect(view.innerOffsets, <double>[156, 156]);
+  });
 
   testWidgets(
     'TabBarView keeps the header collapsed and preserves each tab offset',
@@ -46,15 +45,18 @@ void main() {
             DefaultTabController(length: 2, child: home),
         headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
             <Widget>[
-          const SliverAppBar(
-            pinned: true,
-            expandedHeight: expandedHeight,
-            title: Text('header'),
-            bottom: TabBar(
-              tabs: <Widget>[Tab(text: 'one'), Tab(text: 'two')],
-            ),
-          ),
-        ],
+              const SliverAppBar(
+                pinned: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+                bottom: TabBar(
+                  tabs: <Widget>[
+                    Tab(text: 'one'),
+                    Tab(text: 'two'),
+                  ],
+                ),
+              ),
+            ],
         body: TabBarView(
           children: <Widget>[
             listBody(prefix: 'a', key: const PageStorageKey<String>('a')),
@@ -65,7 +67,9 @@ void main() {
 
       // The collapse extent excludes the toolbar and the tab bar.
       expect(
-          view.outerMax, expandedHeight - kToolbarHeight - kTextTabBarHeight);
+        view.outerMax,
+        expandedHeight - kToolbarHeight - kTextTabBarHeight,
+      );
 
       // A single wheel step that crosses the collapse point is split between
       // the outer header and the active inner position.

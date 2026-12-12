@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nested_scroll_view_plus/nested_scroll_view_plus.dart';
 
@@ -84,29 +84,27 @@ void main() {
             variant: _desktop,
           );
 
-          testWidgets(
-            'mouse wheel keeps its direction after a drag',
-            (tester) async {
-              final view = await TestView.pump(
-                tester,
-                behavior: behavior,
-                physics: physicsVariant.value,
-              );
-              await view.drag(-300, PointerDeviceKind.touch);
-              expect(view.outer, collapsedExtent);
-              final inner = view.inner;
-              expect(inner, greaterThan(0));
+          testWidgets('mouse wheel keeps its direction after a drag', (
+            tester,
+          ) async {
+            final view = await TestView.pump(
+              tester,
+              behavior: behavior,
+              physics: physicsVariant.value,
+            );
+            await view.drag(-300, PointerDeviceKind.touch);
+            expect(view.outer, collapsedExtent);
+            final inner = view.inner;
+            expect(inner, greaterThan(0));
 
-              await view.wheel(50);
-              expect(view.outer, collapsedExtent);
-              expect(view.inner, inner + 50);
+            await view.wheel(50);
+            expect(view.outer, collapsedExtent);
+            expect(view.inner, inner + 50);
 
-              await view.wheel(-50);
-              expect(view.outer, collapsedExtent);
-              expect(view.inner, inner);
-            },
-            variant: _desktop,
-          );
+            await view.wheel(-50);
+            expect(view.outer, collapsedExtent);
+            expect(view.inner, inner);
+          }, variant: _desktop);
 
           testWidgets(
             'mouse wheel step across the collapse point gives the rest to the body',

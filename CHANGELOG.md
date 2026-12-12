@@ -1,3 +1,15 @@
+## 4.0.0
+
+**🚨 Breaking Changes**
+
+- The minimum supported Flutter version is now 3.44.0 (Dart 3.12). Stay on the 3.x line if you are on Flutter 3.24–3.43. Flutter 3.44 is the first release with Dart 3.12 (private named parameters) and the standalone `material_ui` package, both of which this release uses.
+- The example and test suite now use the standalone [`material_ui`](https://pub.dev/packages/material_ui) and [`cupertino_ui`](https://pub.dev/packages/cupertino_ui) packages. The library itself still only depends on `package:flutter/widgets.dart`, so it keeps working in apps that have not migrated yet.
+
+**✨ Changes**
+
+- Fully synced `OriginalNestedScrollView` with Flutter 3.50.3, including the fling crash fix for a header sliver whose extent changes mid-fling ([flutter/flutter#191130](https://github.com/flutter/flutter/pull/191130)) and the Dart 3.13 private named-parameter initializers.
+- Includes all fixes from 3.2.0: the deprecated `package:flutter/material.dart` import was removed, ballistic activities use `ScrollPosition.shouldIgnorePointer`, and the minimum supported Flutter version was corrected to 3.24.
+
 ## 3.2.0
 
 - Fixed mouse wheel scrolling: it now scrolls in the correct direction, collapses the header before the body, and no longer trips the `activity!.isScrolling` assertion in debug builds. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15) by [@strigePC](https://github.com/strigePC))

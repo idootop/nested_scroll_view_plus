@@ -1,39 +1,38 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'test_utils.dart';
 
 void main() {
   group('multiple header slivers', () {
-    testWidgets(
-      'a scrolling header is part of the outer scroll',
-      (tester) async {
-        final view = await TestView.pump(
-          tester,
-          headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
-              <Widget>[
-            const SliverToBoxAdapter(child: SizedBox(height: 100)),
-            const SliverAppBar(
-              pinned: true,
-              expandedHeight: expandedHeight,
-              title: Text('header'),
-            ),
-          ],
-        );
+    testWidgets('a scrolling header is part of the outer scroll', (
+      tester,
+    ) async {
+      final view = await TestView.pump(
+        tester,
+        headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+            <Widget>[
+              const SliverToBoxAdapter(child: SizedBox(height: 100)),
+              const SliverAppBar(
+                pinned: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+              ),
+            ],
+      );
 
-        // The scrolling header (100) plus the collapsible part of the app bar.
-        expect(view.outerMax, 100 + collapsedExtent);
+      // The scrolling header (100) plus the collapsible part of the app bar.
+      expect(view.outerMax, 100 + collapsedExtent);
 
-        await view.wheel(100);
-        expect(view.outer, 100);
-        await view.wheel(100);
-        expect(view.outer, 200);
-        await view.wheel(100);
-        expect(view.outer, 100 + collapsedExtent);
-        expect(view.inner, expandedHeight - collapsedExtent);
-        expect(view.bodyTop, kToolbarHeight);
-      },
-    );
+      await view.wheel(100);
+      expect(view.outer, 100);
+      await view.wheel(100);
+      expect(view.outer, 200);
+      await view.wheel(100);
+      expect(view.outer, 100 + collapsedExtent);
+      expect(view.inner, expandedHeight - collapsedExtent);
+      expect(view.bodyTop, kToolbarHeight);
+    });
 
     testWidgets(
       'multiple pinned headers keep the body below the last app bar',
@@ -42,13 +41,13 @@ void main() {
           tester,
           headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
               <Widget>[
-            _pinnedHeader(48),
-            const SliverAppBar(
-              pinned: true,
-              expandedHeight: expandedHeight,
-              title: Text('header'),
-            ),
-          ],
+                _pinnedHeader(48),
+                const SliverAppBar(
+                  pinned: true,
+                  expandedHeight: expandedHeight,
+                  title: Text('header'),
+                ),
+              ],
         );
 
         // The leading pinned header (48) plus the collapsible part of the app
@@ -80,13 +79,13 @@ void main() {
           bodyTopMin: 48,
           headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
               <Widget>[
-            const SliverAppBar(
-              pinned: true,
-              expandedHeight: expandedHeight,
-              title: Text('header'),
-            ),
-            _pinnedHeader(48),
-          ],
+                const SliverAppBar(
+                  pinned: true,
+                  expandedHeight: expandedHeight,
+                  title: Text('header'),
+                ),
+                _pinnedHeader(48),
+              ],
         );
 
         // The app bar keeps its full scroll extent because it is not absorbed.

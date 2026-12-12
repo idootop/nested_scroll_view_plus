@@ -5,11 +5,6 @@
 // Synced with [Flutter 3.50.3](https://github.com/flutter/flutter/commit/493b58a7f990b9f69491a0116208c713946ece77),
 // including the nested scroll view fling fix (flutter/flutter#191130).
 // https://github.com/flutter/flutter/commits/master/packages/flutter/lib/src/widgets/nested_scroll_view.dart
-//
-// Newer constructs are intentionally not adopted so the package keeps its
-// Flutter 3.24 / Dart 3.5 lower bound:
-//  * `debugMaybeDispatchCreated` / `debugMaybeDispatchDisposed` (Flutter 3.32+)
-//  * private named parameters such as `required this._handle` (Dart 3.13+)
 
 /// @docImport 'package:flutter/material.dart';
 library;
@@ -33,7 +28,9 @@ part 'nested_scroll_view_plus.dart';
 /// shadow, since it would otherwise not necessarily be aware that it had
 /// content ostensibly below it.
 typedef OriginalNestedScrollViewHeaderSliversBuilder = List<Widget> Function(
-    BuildContext context, bool innerBoxIsScrolled);
+  BuildContext context,
+  bool innerBoxIsScrolled,
+);
 
 /// A scrolling view inside of which can be nested other scrolling views, with
 /// their scroll positions being intrinsically linked.
@@ -328,10 +325,12 @@ class OriginalNestedScrollView extends StatefulWidget {
   /// For sample code showing how to use this method, see the [OriginalNestedScrollView]
   /// documentation.
   static OriginalOverlapAbsorberHandle sliverOverlapAbsorberHandleFor(
-      BuildContext context) {
-    final _OriginalInheritedNestedScrollView? target =
-        context.dependOnInheritedWidgetOfExactType<
-            _OriginalInheritedNestedScrollView>();
+    BuildContext context,
+  ) {
+    final _OriginalInheritedNestedScrollView? target = context
+        .dependOnInheritedWidgetOfExactType<
+          _OriginalInheritedNestedScrollView
+        >();
     assert(
       target != null,
       'OriginalNestedScrollView.sliverOverlapAbsorberHandleFor must be called with a context that contains a OriginalNestedScrollView.',
@@ -339,8 +338,11 @@ class OriginalNestedScrollView extends StatefulWidget {
     return target!.state._absorberHandle;
   }
 
-  List<Widget> _buildSlivers(BuildContext context,
-      ScrollController innerController, bool bodyIsScrolled) {
+  List<Widget> _buildSlivers(
+    BuildContext context,
+    ScrollController innerController,
+    bool bodyIsScrolled,
+  ) {
     return <Widget>[
       ...headerSliverBuilder(context, bodyIsScrolled),
       SliverFillRemaining(
@@ -482,10 +484,10 @@ class NestedScrollViewStatePlus extends State<OriginalNestedScrollView> {
   Widget build(BuildContext context) {
     final ScrollPhysics scrollPhysics =
         widget.physics?.applyTo(const ClampingScrollPhysics()) ??
-            widget.scrollBehavior
-                ?.getScrollPhysics(context)
-                .applyTo(const ClampingScrollPhysics()) ??
-            const ClampingScrollPhysics();
+        widget.scrollBehavior
+            ?.getScrollPhysics(context)
+            .applyTo(const ClampingScrollPhysics()) ??
+        const ClampingScrollPhysics();
 
     return _OriginalInheritedNestedScrollView(
       state: this,
@@ -497,7 +499,8 @@ class NestedScrollViewStatePlus extends State<OriginalNestedScrollView> {
             scrollDirection: widget.scrollDirection,
             reverse: widget.reverse,
             physics: scrollPhysics,
-            scrollBehavior: widget.scrollBehavior ??
+            scrollBehavior:
+                widget.scrollBehavior ??
                 ScrollConfiguration.of(context).copyWith(scrollbars: false),
             controller: _coordinator!._outerController,
             slivers: widget._buildSlivers(
@@ -590,12 +593,15 @@ class _OriginalNestedScrollMetrics extends FixedScrollMetrics {
     double? correctionOffset,
   }) {
     return _OriginalNestedScrollMetrics(
-      minScrollExtent: minScrollExtent ??
+      minScrollExtent:
+          minScrollExtent ??
           (hasContentDimensions ? this.minScrollExtent : null),
-      maxScrollExtent: maxScrollExtent ??
+      maxScrollExtent:
+          maxScrollExtent ??
           (hasContentDimensions ? this.maxScrollExtent : null),
       pixels: pixels ?? (hasPixels ? this.pixels : null),
-      viewportDimension: viewportDimension ??
+      viewportDimension:
+          viewportDimension ??
           (hasViewportDimension ? this.viewportDimension : null),
       axisDirection: axisDirection ?? this.axisDirection,
       devicePixelRatio: devicePixelRatio ?? this.devicePixelRatio,
@@ -613,7 +619,8 @@ class _OriginalNestedScrollMetrics extends FixedScrollMetrics {
 }
 
 typedef _OriginalNestedScrollActivityGetter = ScrollActivity Function(
-    _OriginalNestedScrollPosition position);
+  _OriginalNestedScrollPosition position,
+);
 
 class _OriginalNestedScrollCoordinator
     implements ScrollActivityDelegate, ScrollHoldController {
@@ -623,9 +630,13 @@ class _OriginalNestedScrollCoordinator
     this._onHasScrolledBodyChanged,
     this._floatHeaderSlivers,
   ) {
-    // `debugMaybeDispatchCreated` is only available since Flutter 3.32;
-    // this package supports Flutter >=3.24, so it is disabled here.
-    // assert(debugMaybeDispatchCreated('widgets', '_OriginalNestedScrollCoordinator', this));
+    assert(
+      debugMaybeDispatchCreated(
+        'widgets',
+        '_OriginalNestedScrollCoordinator',
+        this,
+      ),
+    );
     final double initialScrollOffset = _parent?.initialScrollOffset ?? 0.0;
     _outerController = _OriginalNestedScrollController(
       this,
@@ -649,7 +660,8 @@ class _OriginalNestedScrollCoordinator
   bool get outOfRange {
     return (_outerPosition?.outOfRange ?? false) ||
         _innerPositions.any(
-            (_OriginalNestedScrollPosition position) => position.outOfRange);
+          (_OriginalNestedScrollPosition position) => position.outOfRange,
+        );
   }
 
   _OriginalNestedScrollPosition? get _outerPosition {
@@ -706,8 +718,10 @@ class _OriginalNestedScrollCoordinator
 
   ScrollDragController? _currentDrag;
 
-  void beginActivity(ScrollActivity newOuterActivity,
-      _OriginalNestedScrollActivityGetter innerActivityGetter) {
+  void beginActivity(
+    ScrollActivity newOuterActivity,
+    _OriginalNestedScrollActivityGetter innerActivityGetter,
+  ) {
     _outerPosition!.beginActivity(newOuterActivity);
     bool scrolling = newOuterActivity.isScrolling;
     for (final _OriginalNestedScrollPosition position in _innerPositions) {
@@ -726,7 +740,8 @@ class _OriginalNestedScrollCoordinator
   AxisDirection get axisDirection => _outerPosition!.axisDirection;
 
   static IdleScrollActivity _createIdleScrollActivity(
-      _OriginalNestedScrollPosition position) {
+    _OriginalNestedScrollPosition position,
+  ) {
     return IdleScrollActivity(position);
   }
 
@@ -740,15 +755,11 @@ class _OriginalNestedScrollCoordinator
 
   @override
   void goBallistic(double velocity) {
-    beginActivity(
-      createOuterBallisticScrollActivity(velocity),
-      (_OriginalNestedScrollPosition position) {
-        return createInnerBallisticScrollActivity(
-          position,
-          velocity,
-        );
-      },
-    );
+    beginActivity(createOuterBallisticScrollActivity(velocity), (
+      _OriginalNestedScrollPosition position,
+    ) {
+      return createInnerBallisticScrollActivity(position, velocity);
+    });
   }
 
   ScrollActivity createOuterBallisticScrollActivity(double velocity) {
@@ -793,8 +804,10 @@ class _OriginalNestedScrollCoordinator
       );
     }
 
-    final _OriginalNestedScrollMetrics metrics =
-        _getMetrics(innerPosition, velocity);
+    final _OriginalNestedScrollMetrics metrics = _getMetrics(
+      innerPosition,
+      velocity,
+    );
 
     return _outerPosition!.createBallisticScrollActivity(
       _outerPosition!.physics.createBallisticSimulation(metrics, velocity),
@@ -805,7 +818,9 @@ class _OriginalNestedScrollCoordinator
 
   @protected
   ScrollActivity createInnerBallisticScrollActivity(
-      _OriginalNestedScrollPosition position, double velocity) {
+    _OriginalNestedScrollPosition position,
+    double velocity,
+  ) {
     return position.createBallisticScrollActivity(
       position.physics.createBallisticSimulation(
         _getMetrics(position, velocity),
@@ -816,7 +831,9 @@ class _OriginalNestedScrollCoordinator
   }
 
   _OriginalNestedScrollMetrics _getMetrics(
-      _OriginalNestedScrollPosition innerPosition, double velocity) {
+    _OriginalNestedScrollPosition innerPosition,
+    double velocity,
+  ) {
     double pixels, minRange, maxRange, correctionOffset;
     double extra = 0.0;
     if (innerPosition.pixels == innerPosition.minScrollExtent) {
@@ -836,12 +853,14 @@ class _OriginalNestedScrollCoordinator
       // transiently be false, and why it must be corrected here.
       _outerPosition!.correctPixelsIfOutOfRange();
       if (innerPosition.pixels < innerPosition.minScrollExtent) {
-        pixels = innerPosition.pixels -
+        pixels =
+            innerPosition.pixels -
             innerPosition.minScrollExtent +
             _outerPosition!.minScrollExtent;
       } else {
         assert(innerPosition.pixels > innerPosition.minScrollExtent);
-        pixels = innerPosition.pixels -
+        pixels =
+            innerPosition.pixels -
             innerPosition.minScrollExtent +
             _outerPosition!.maxScrollExtent;
       }
@@ -875,7 +894,8 @@ class _OriginalNestedScrollCoordinator
           extra = _outerPosition!.minScrollExtent - _outerPosition!.pixels;
         } else if (velocity < 0.0) {
           // growing
-          extra = _outerPosition!.pixels -
+          extra =
+              _outerPosition!.pixels -
               (_outerPosition!.maxScrollExtent -
                   _outerPosition!.minScrollExtent);
         }
@@ -888,7 +908,8 @@ class _OriginalNestedScrollCoordinator
     }
     return _OriginalNestedScrollMetrics(
       minScrollExtent: _outerPosition!.minScrollExtent,
-      maxScrollExtent: _outerPosition!.maxScrollExtent +
+      maxScrollExtent:
+          _outerPosition!.maxScrollExtent +
           innerPosition.maxScrollExtent -
           innerPosition.minScrollExtent +
           extra,
@@ -943,7 +964,8 @@ class _OriginalNestedScrollCoordinator
       if (!position.haveDimensions) {
         return;
       }
-      innerCanDrag = innerCanDrag
+      innerCanDrag =
+          innerCanDrag
           // This refers to the physics of the actual inner scroll position, not
           // the whole NestedScrollView, since it is possible to have different
           // ScrollPhysics for the inner and outer positions.
@@ -958,26 +980,23 @@ class _OriginalNestedScrollCoordinator
     required Duration duration,
     required Curve curve,
   }) async {
-    final DrivenScrollActivity outerActivity =
-        _outerPosition!.createDrivenScrollActivity(
-      nestOffset(to, _outerPosition!),
-      duration,
-      curve,
-    );
-    final List<Future<void>> resultFutures = <Future<void>>[outerActivity.done];
-    beginActivity(
-      outerActivity,
-      (_OriginalNestedScrollPosition position) {
-        final DrivenScrollActivity innerActivity =
-            position.createDrivenScrollActivity(
-          nestOffset(to, position),
+    final DrivenScrollActivity outerActivity = _outerPosition!
+        .createDrivenScrollActivity(
+          nestOffset(to, _outerPosition!),
           duration,
           curve,
         );
-        resultFutures.add(innerActivity.done);
-        return innerActivity;
-      },
-    );
+    final List<Future<void>> resultFutures = <Future<void>>[outerActivity.done];
+    beginActivity(outerActivity, (_OriginalNestedScrollPosition position) {
+      final DrivenScrollActivity innerActivity = position
+          .createDrivenScrollActivity(
+            nestOffset(to, position),
+            duration,
+            curve,
+          );
+      resultFutures.add(innerActivity.done);
+      return innerActivity;
+    });
     await Future.wait<void>(resultFutures);
   }
 
@@ -1025,8 +1044,8 @@ class _OriginalNestedScrollCoordinator
       for (final _OriginalNestedScrollPosition position in _innerPositions) {
         if (position.pixels < 0.0) {
           // This inner position is in overscroll.
-          final double potentialOuterDelta =
-              position.applyClampedPointerSignalUpdate(delta);
+          final double potentialOuterDelta = position
+              .applyClampedPointerSignalUpdate(delta);
           // In case there are multiple positions in varying states of
           // overscroll, the first to 'reach' the outer view above takes
           // precedence.
@@ -1034,10 +1053,8 @@ class _OriginalNestedScrollCoordinator
         }
       }
       if (outerDelta.abs() > precisionErrorTolerance) {
-        final double innerDelta =
-            _outerPosition!.applyClampedPointerSignalUpdate(
-          outerDelta,
-        );
+        final double innerDelta = _outerPosition!
+            .applyClampedPointerSignalUpdate(outerDelta);
         if (innerDelta != 0.0) {
           for (final _OriginalNestedScrollPosition position
               in _innerPositions) {
@@ -1059,8 +1076,9 @@ class _OriginalNestedScrollCoordinator
         // scrollable by the outerDelta.
         double outerDelta = 0.0; // it will go negative if it changes
         for (final _OriginalNestedScrollPosition position in _innerPositions) {
-          final double overscroll =
-              position.applyClampedPointerSignalUpdate(innerDelta);
+          final double overscroll = position.applyClampedPointerSignalUpdate(
+            innerDelta,
+          );
           outerDelta = math.min(outerDelta, overscroll);
         }
         if (outerDelta != 0.0) {
@@ -1131,8 +1149,9 @@ class _OriginalNestedScrollCoordinator
       for (final _OriginalNestedScrollPosition position in _innerPositions) {
         if (position.pixels < 0.0) {
           // This inner position is in overscroll.
-          final double potentialOuterDelta =
-              position.applyClampedDragUpdate(delta);
+          final double potentialOuterDelta = position.applyClampedDragUpdate(
+            delta,
+          );
           // In case there are multiple positions in varying states of
           // overscroll, the first to 'reach' the outer view above takes
           // precedence.
@@ -1199,9 +1218,7 @@ class _OriginalNestedScrollCoordinator
 
   @mustCallSuper
   void dispose() {
-    // `debugMaybeDispatchDisposed` is only available since Flutter 3.32;
-    // this package supports Flutter >=3.24, so it is disabled here.
-    // assert(debugMaybeDispatchDisposed(this));
+    assert(debugMaybeDispatchDisposed(this));
     _currentDrag?.dispose();
     _currentDrag = null;
     _outerController.dispose();
@@ -1263,12 +1280,9 @@ class _OriginalNestedScrollController extends ScrollController {
     // the position change notifications because those happen synchronously
     // during a frame, at a time where it's too late to call setState. Since the
     // result is usually animated, the lag incurred is no big deal.
-    SchedulerBinding.instance.addPostFrameCallback(
-      (Duration timeStamp) {
-        coordinator.updateShadow();
-      },
-      debugLabel: 'NestedScrollController.updateShadow',
-    );
+    SchedulerBinding.instance.addPostFrameCallback((Duration timeStamp) {
+      coordinator.updateShadow();
+    }, debugLabel: 'NestedScrollController.updateShadow');
   }
 
   Iterable<_OriginalNestedScrollPosition> get nestedPositions {
@@ -1351,16 +1365,17 @@ class _OriginalNestedScrollPosition extends ScrollPosition
     // One is if the physics allow it, via applyFullDragUpdate (see below). An
     // overscroll situation can also be forced, e.g. if the scroll position is
     // artificially set using the scroll controller.
-    final double min =
-        delta < 0.0 ? -double.infinity : math.min(minScrollExtent, pixels);
+    final double min = delta < 0.0
+        ? -double.infinity
+        : math.min(minScrollExtent, pixels);
     // The logic for max is equivalent but on the other side.
     final double max = delta > 0.0
         ? double.infinity
         // If pixels < 0.0, then we are currently in overscroll. The max should be
         // 0.0, representing the end of the overscrolled portion.
         : pixels < 0.0
-            ? 0.0
-            : math.max(maxScrollExtent, pixels);
+        ? 0.0
+        : math.max(maxScrollExtent, pixels);
     final double oldPixels = pixels;
     final double newPixels = clampDouble(pixels - delta, min, max);
     final double clampedDelta = newPixels - pixels;
@@ -1386,11 +1401,8 @@ class _OriginalNestedScrollPosition extends ScrollPosition
     assert(delta != 0.0);
     final double oldPixels = pixels;
     // Apply friction:
-    final double newPixels = pixels -
-        physics.applyPhysicsToUserOffset(
-          this,
-          delta,
-        );
+    final double newPixels =
+        pixels - physics.applyPhysicsToUserOffset(this, delta);
     if ((oldPixels - newPixels).abs() < precisionErrorTolerance) {
       // Delta is so small we can drop it.
       return 0.0;
@@ -1418,11 +1430,13 @@ class _OriginalNestedScrollPosition extends ScrollPosition
   double applyClampedPointerSignalUpdate(double delta) {
     assert(delta != 0.0);
 
-    final double min =
-        delta > 0.0 ? -double.infinity : math.min(minScrollExtent, pixels);
+    final double min = delta > 0.0
+        ? -double.infinity
+        : math.min(minScrollExtent, pixels);
     // The logic for max is equivalent but on the other side.
-    final double max =
-        delta < 0.0 ? double.infinity : math.max(maxScrollExtent, pixels);
+    final double max = delta < 0.0
+        ? double.infinity
+        : math.max(maxScrollExtent, pixels);
     final double newPixels = clampDouble(pixels + delta, min, max);
     final double clampedDelta = newPixels - pixels;
     if (clampedDelta == 0.0) {
@@ -1437,7 +1451,10 @@ class _OriginalNestedScrollPosition extends ScrollPosition
   ScrollDirection get userScrollDirection => coordinator.userScrollDirection;
 
   DrivenScrollActivity createDrivenScrollActivity(
-      double to, Duration duration, Curve curve) {
+    double to,
+    Duration duration,
+    Curve curve,
+  ) {
     return DrivenScrollActivity(
       this,
       from: pixels,
@@ -1469,10 +1486,12 @@ class _OriginalNestedScrollPosition extends ScrollPosition
     if (velocity != 0.0 || outOfRange) {
       simulation = physics.createBallisticSimulation(this, velocity);
     }
-    beginActivity(createBallisticScrollActivity(
-      simulation,
-      mode: _OriginalNestedBallisticScrollActivityMode.independent,
-    ));
+    beginActivity(
+      createBallisticScrollActivity(
+        simulation,
+        mode: _OriginalNestedBallisticScrollActivityMode.independent,
+      ),
+    );
   }
 
   ScrollActivity createBallisticScrollActivity(
@@ -1622,18 +1641,16 @@ class _OriginalNestedInnerBallisticScrollActivity
 
   @override
   void resetActivity() {
-    delegate.beginActivity(coordinator.createInnerBallisticScrollActivity(
-      delegate,
-      velocity,
-    ));
+    delegate.beginActivity(
+      coordinator.createInnerBallisticScrollActivity(delegate, velocity),
+    );
   }
 
   @override
   void applyNewDimensions() {
-    delegate.beginActivity(coordinator.createInnerBallisticScrollActivity(
-      delegate,
-      velocity,
-    ));
+    delegate.beginActivity(
+      coordinator.createInnerBallisticScrollActivity(delegate, velocity),
+    );
   }
 
   @override
@@ -1651,9 +1668,9 @@ class _OriginalNestedOuterBallisticScrollActivity
     Simulation simulation,
     TickerProvider vsync,
     bool shouldIgnorePointer,
-  )   : assert(metrics.minRange != metrics.maxRange),
-        assert(metrics.maxRange > metrics.minRange),
-        super(position, simulation, vsync, shouldIgnorePointer);
+  ) : assert(metrics.minRange != metrics.maxRange),
+      assert(metrics.maxRange > metrics.minRange),
+      super(position, simulation, vsync, shouldIgnorePointer);
 
   final _OriginalNestedScrollCoordinator coordinator;
   final _OriginalNestedScrollMetrics metrics;
@@ -1701,7 +1718,8 @@ class _OriginalNestedOuterBallisticScrollActivity
     }
     final bool result = super.applyMoveTo(value + metrics.correctionOffset);
     assert(
-        result); // since we tried to pass an in-range value, it shouldn't ever overflow
+      result,
+    ); // since we tried to pass an in-range value, it shouldn't ever overflow
     return !done;
   }
 
@@ -1828,14 +1846,14 @@ class OriginalSliverOverlapAbsorber extends SingleChildRenderObjectWidget {
 
   @override
   OriginalRenderSliverOverlapAbsorber createRenderObject(BuildContext context) {
-    return OriginalRenderSliverOverlapAbsorber(
-      handle: handle,
-    );
+    return OriginalRenderSliverOverlapAbsorber(handle: handle);
   }
 
   @override
   void updateRenderObject(
-      BuildContext context, OriginalRenderSliverOverlapAbsorber renderObject) {
+    BuildContext context,
+    OriginalRenderSliverOverlapAbsorber renderObject,
+  ) {
     renderObject.handle = handle;
   }
 
@@ -1843,7 +1861,8 @@ class OriginalSliverOverlapAbsorber extends SingleChildRenderObjectWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
-        DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle));
+      DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle),
+    );
   }
 }
 
@@ -1861,9 +1880,9 @@ class OriginalRenderSliverOverlapAbsorber extends RenderSliver
   ///
   /// The [sliver] must be a [RenderSliver].
   OriginalRenderSliverOverlapAbsorber({
-    required OriginalOverlapAbsorberHandle handle,
+    required this._handle,
     RenderSliver? sliver,
-  }) : _handle = handle {
+  }) {
     child = sliver;
   }
 
@@ -1910,7 +1929,8 @@ class OriginalRenderSliverOverlapAbsorber extends RenderSliver
     child!.layout(constraints, parentUsesSize: true);
     final SliverGeometry childLayoutGeometry = child!.geometry!;
     geometry = childLayoutGeometry.copyWith(
-      scrollExtent: childLayoutGeometry.scrollExtent -
+      scrollExtent:
+          childLayoutGeometry.scrollExtent -
           childLayoutGeometry.maxScrollObstructionExtent,
       layoutExtent: math.max(
         0,
@@ -1930,8 +1950,11 @@ class OriginalRenderSliverOverlapAbsorber extends RenderSliver
   }
 
   @override
-  bool hitTestChildren(SliverHitTestResult result,
-      {required double mainAxisPosition, required double crossAxisPosition}) {
+  bool hitTestChildren(
+    SliverHitTestResult result, {
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) {
     if (child != null) {
       return child!.hitTest(
         result,
@@ -1953,7 +1976,8 @@ class OriginalRenderSliverOverlapAbsorber extends RenderSliver
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
-        DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle));
+      DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle),
+    );
   }
 }
 
@@ -1985,14 +2009,14 @@ class OriginalSliverOverlapInjector extends SingleChildRenderObjectWidget {
 
   @override
   OriginalRenderSliverOverlapInjector createRenderObject(BuildContext context) {
-    return OriginalRenderSliverOverlapInjector(
-      handle: handle,
-    );
+    return OriginalRenderSliverOverlapInjector(handle: handle);
   }
 
   @override
   void updateRenderObject(
-      BuildContext context, OriginalRenderSliverOverlapInjector renderObject) {
+    BuildContext context,
+    OriginalRenderSliverOverlapInjector renderObject,
+  ) {
     renderObject.handle = handle;
   }
 
@@ -2000,7 +2024,8 @@ class OriginalSliverOverlapInjector extends SingleChildRenderObjectWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
-        DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle));
+      DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle),
+    );
   }
 }
 
@@ -2013,9 +2038,7 @@ class OriginalSliverOverlapInjector extends SingleChildRenderObjectWidget {
 /// during a particular frame.
 class OriginalRenderSliverOverlapInjector extends RenderSliver {
   /// Creates a sliver that is as tall as the value of the given [handle]'s extent.
-  OriginalRenderSliverOverlapInjector({
-    required OriginalOverlapAbsorberHandle handle,
-  }) : _handle = handle;
+  OriginalRenderSliverOverlapInjector({required this._handle});
 
   double? _currentLayoutExtent;
   double? _currentMaxExtent;
@@ -2065,13 +2088,14 @@ class OriginalRenderSliverOverlapInjector extends RenderSliver {
     _currentLayoutExtent = handle.layoutExtent;
     _currentMaxExtent = handle.layoutExtent;
     assert(
-        _currentLayoutExtent != null && _currentMaxExtent != null,
-        'SliverOverlapInjector has found no absorbed extent to inject.\n '
-        'The SliverOverlapAbsorber must be an earlier descendant of a common '
-        'ancestor Viewport, so that it will always be laid out before the '
-        'SliverOverlapInjector during a particular frame.\n '
-        'The SliverOverlapAbsorber is typically contained in the list of slivers '
-        'provided by NestedScrollView.headerSliverBuilder.\n');
+      _currentLayoutExtent != null && _currentMaxExtent != null,
+      'SliverOverlapInjector has found no absorbed extent to inject.\n '
+      'The SliverOverlapAbsorber must be an earlier descendant of a common '
+      'ancestor Viewport, so that it will always be laid out before the '
+      'SliverOverlapInjector during a particular frame.\n '
+      'The SliverOverlapAbsorber is typically contained in the list of slivers '
+      'provided by NestedScrollView.headerSliverBuilder.\n',
+    );
     final double clampedPaintExtent = math.min(
       _currentLayoutExtent!,
       constraints.remainingPaintExtent,
@@ -2130,7 +2154,8 @@ class OriginalRenderSliverOverlapInjector extends RenderSliver {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
-        DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle));
+      DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle),
+    );
   }
 }
 
@@ -2157,14 +2182,13 @@ class OriginalNestedScrollViewViewport extends Viewport {
 
   @override
   OriginalRenderNestedScrollViewViewport createRenderObject(
-      BuildContext context) {
+    BuildContext context,
+  ) {
     return OriginalRenderNestedScrollViewViewport(
       axisDirection: axisDirection,
-      crossAxisDirection: crossAxisDirection ??
-          Viewport.getDefaultCrossAxisDirection(
-            context,
-            axisDirection,
-          ),
+      crossAxisDirection:
+          crossAxisDirection ??
+          Viewport.getDefaultCrossAxisDirection(context, axisDirection),
       anchor: anchor,
       offset: offset,
       handle: handle,
@@ -2173,15 +2197,15 @@ class OriginalNestedScrollViewViewport extends Viewport {
   }
 
   @override
-  void updateRenderObject(BuildContext context,
-      OriginalRenderNestedScrollViewViewport renderObject) {
+  void updateRenderObject(
+    BuildContext context,
+    OriginalRenderNestedScrollViewViewport renderObject,
+  ) {
     renderObject
       ..axisDirection = axisDirection
-      ..crossAxisDirection = crossAxisDirection ??
-          Viewport.getDefaultCrossAxisDirection(
-            context,
-            axisDirection,
-          )
+      ..crossAxisDirection =
+          crossAxisDirection ??
+          Viewport.getDefaultCrossAxisDirection(context, axisDirection)
       ..anchor = anchor
       ..offset = offset
       ..handle = handle
@@ -2192,7 +2216,8 @@ class OriginalNestedScrollViewViewport extends Viewport {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
-        DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle));
+      DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle),
+    );
   }
 }
 
@@ -2210,9 +2235,9 @@ class OriginalRenderNestedScrollViewViewport extends RenderViewport {
     super.anchor,
     super.children,
     super.center,
-    required OriginalOverlapAbsorberHandle handle,
+    required this._handle,
     super.clipBehavior,
-  }) : _handle = handle;
+  });
 
   /// The object to notify when [markNeedsLayout] is called.
   OriginalOverlapAbsorberHandle get handle => _handle;
@@ -2237,6 +2262,7 @@ class OriginalRenderNestedScrollViewViewport extends RenderViewport {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties.add(
-        DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle));
+      DiagnosticsProperty<OriginalOverlapAbsorberHandle>('handle', handle),
+    );
   }
 }
