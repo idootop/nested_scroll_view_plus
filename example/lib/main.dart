@@ -32,12 +32,7 @@ class _ExampleState extends State<Example> {
             // Your App Bar Here
             const MySliverAppBar(),
           ],
-          body: TabBarView(
-            children: [
-              _tabView(),
-              _tabView(true),
-            ],
-          ),
+          body: TabBarView(children: [_tabView(), _tabView(true)]),
         ),
       ),
     );
@@ -54,14 +49,16 @@ class _ExampleState extends State<Example> {
         final innerController = myKey.currentState!.innerController;
         if (innerController.positions.length == 1) {
           print(
-              'Scrolling inner nested scrollview: ${innerController.offset} max: ${innerController.position.maxScrollExtent}');
+            'Scrolling inner nested scrollview: ${innerController.offset} max: ${innerController.position.maxScrollExtent}',
+          );
         }
       });
       myKey.currentState?.outerController.addListener(() {
         final outerController = myKey.currentState!.outerController;
         if (outerController.positions.length == 1) {
           print(
-              'Scrolling outer nested scrollview: ${outerController.offset} max: ${outerController.position.maxScrollExtent}  min: ${outerController.position.minScrollExtent}');
+            'Scrolling outer nested scrollview: ${outerController.offset} max: ${outerController.position.maxScrollExtent}  min: ${outerController.position.minScrollExtent}',
+          );
         }
       });
     });
@@ -99,6 +96,9 @@ class MySliverAppBar extends StatelessWidget {
 
   final tabBar = const TabBar(
     labelPadding: EdgeInsets.all(16),
+    labelColor: Colors.white,
+    unselectedLabelColor: Colors.white70,
+    indicatorColor: Colors.white,
     tabs: <Widget>[Text('Tab1'), Text('Tab2')],
   );
 
@@ -136,11 +136,6 @@ myAPP() => SafeArea(
       child: MaterialApp(
         theme: ThemeData.light(useMaterial3: true).copyWith(
           primaryColor: Colors.black,
-          tabBarTheme: const TabBarThemeData(
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
-          ),
           appBarTheme: const AppBarTheme(backgroundColor: Colors.black),
         ),
         home: const Example(),
