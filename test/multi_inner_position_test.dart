@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -108,4 +109,62 @@ void main() {
       expect(view.inner, 254);
     },
   );
+
+  testWidgets('expanding the header on one tab keeps the other tab offset', (
+    tester,
+  ) async {
+    final view = await TestView.pump(
+      tester,
+      bodyTopMin: kToolbarHeight + kTextTabBarHeight,
+      homeWrapper: (Widget home) =>
+          DefaultTabController(length: 2, child: home),
+      headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+          <Widget>[
+            const SliverAppBar(
+              pinned: true,
+              expandedHeight: expandedHeight,
+              title: Text('header'),
+              bottom: TabBar(
+                tabs: <Widget>[
+                  Tab(text: 'one'),
+                  Tab(text: 'two'),
+                ],
+              ),
+            ),
+          ],
+      body: TabBarView(
+        children: <Widget>[
+          listBody(prefix: 'a', key: const PageStorageKey<String>('a')),
+          listBody(prefix: 'b', key: const PageStorageKey<String>('b')),
+        ],
+      ),
+    );
+
+    // Scroll the first tab: the header collapses, then the body scrolls.
+    await view.wheel(300);
+    expect(view.outer, view.outerMax);
+    expect(view.inner, 300 - view.outerMax);
+
+    // Switch to the second tab and pull the header back open.
+    await tester.tap(find.byType(Tab).at(1));
+    await view.settle();
+    expect(view.inner, 0);
+
+    await view.drag(300, PointerDeviceKind.touch);
+    expect(view.outer, 0);
+    expect(view.inner, 0);
+    expect(view.bodyTop, expandedHeight);
+
+    // Switching back restores the first tab's offset without touching the
+    // header: it stays expanded and the body list is scrolled again.
+    await tester.tap(find.byType(Tab).at(0));
+    await view.settle();
+    expect(view.outer, 0);
+    expect(view.inner, 300 - view.outerMax);
+    expect(view.bodyTop, expandedHeight);
+    expect(
+      tester.getTopLeft(find.text('a 5')).dy,
+      expandedHeight + 5 * itemExtent - (300 - view.outerMax),
+    );
+  });
 }
