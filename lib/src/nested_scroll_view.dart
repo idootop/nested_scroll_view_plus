@@ -1323,9 +1323,12 @@ class _OriginalNestedScrollPosition extends ScrollPosition
 
   @override
   void restoreScrollOffset() {
-    if (coordinator.canScrollBody) {
-      super.restoreScrollOffset();
+    // The body offset is independent of the header state: keep the header
+    // where it is and restore the body list when switching back to a tab.
+    if (debugLabel == 'outer' && !coordinator.canScrollBody) {
+      return;
     }
+    super.restoreScrollOffset();
   }
 
   // Returns the amount of delta that was not used.

@@ -42,17 +42,17 @@ void main() {
         tester,
         headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
             <Widget>[
-              CupertinoSliverRefreshControl(
-                onRefresh: () async {
-                  refreshed = true;
-                },
-              ),
-              const SliverAppBar(
-                pinned: true,
-                expandedHeight: expandedHeight,
-                title: Text('header'),
-              ),
-            ],
+          CupertinoSliverRefreshControl(
+            onRefresh: () async {
+              refreshed = true;
+            },
+          ),
+          const SliverAppBar(
+            pinned: true,
+            expandedHeight: expandedHeight,
+            title: Text('header'),
+          ),
+        ],
       );
 
       await view.drag(300, PointerDeviceKind.touch);
