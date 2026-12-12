@@ -12,6 +12,7 @@
 - Synced `OriginalNestedScrollView` with Flutter 3.50.3, including the mid-fling header resize crash fix.
 - Fixed mouse wheel direction and the header/body hand-off across the collapse point. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15))
 - **Behavior change:** outer `maxScrollExtent` now stops at the pinned header collapse extent. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15))
+- Fixed the body moving before the header on fast swipes. ([#5](https://github.com/idootop/nested_scroll_view_plus/issues/5))
 
 ## 3.1.0
 
