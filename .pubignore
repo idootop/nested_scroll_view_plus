@@ -1,0 +1,34 @@
+# The published example only needs its Dart source and pubspec. The platform
+# runners are for local development and would bloat the package archive.
+example/android/
+example/ios/
+example/web/
+example/linux/
+example/macos/
+example/windows/
+example/build/
+example/.dart_tool/
+example/pubspec.lock
+example/*.iml
+
+# Keep the published archive clean (mirrors .gitignore).
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+migrate_working_dir/
+*.iml
+*.ipr
+*.iws
+.idea/
+.dart_tool/
+.packages
+build/
+/pubspec.lock
+**/doc/api/
+.github/
