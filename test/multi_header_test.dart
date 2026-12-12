@@ -1,5 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nested_scroll_view_plus/nested_scroll_view_plus.dart'
+    show OverscrollBehavior;
+import 'package:material_ui/material_ui.dart';
 
 import 'test_utils.dart';
 
@@ -34,75 +37,176 @@ void main() {
       expect(view.bodyTop, kToolbarHeight);
     });
 
-    testWidgets(
-      'multiple pinned headers keep the body below the last app bar',
-      (tester) async {
-        final view = await TestView.pump(
-          tester,
-          headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
-              <Widget>[
-                _pinnedHeader(48),
-                const SliverAppBar(
-                  pinned: true,
-                  expandedHeight: expandedHeight,
-                  title: Text('header'),
-                ),
-              ],
-        );
+    testWidgets('a pinned header before the app bar is accounted for', (
+      tester,
+    ) async {
+      final view = await TestView.pump(
+        tester,
+        bodyTopMin: kToolbarHeight + 48,
+        headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+            <Widget>[
+              _pinnedHeader(48),
+              const SliverAppBar(
+                pinned: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+              ),
+            ],
+      );
 
-        // The leading pinned header (48) plus the collapsible part of the app
-        // bar; the app bar itself is absorbed because it is the last sliver.
-        expect(view.outerMax, 48 + collapsedExtent);
+      expect(view.outerMax, collapsedExtent);
+      expect(view.bodyTop, expandedHeight + 48);
 
-        await view.wheel(100);
-        expect(view.outer, 100);
-        await view.wheel(100);
-        expect(view.outer, 48 + collapsedExtent);
-        expect(view.inner, 200 - (48 + collapsedExtent));
-        expect(view.bodyTop, kToolbarHeight);
+      await view.wheel(100);
+      expect(view.outer, 100);
+      await view.wheel(100);
+      expect(view.outer, collapsedExtent);
+      expect(view.inner, expandedHeight - collapsedExtent);
+      expect(view.bodyTop, kToolbarHeight + 48);
 
-        await view.wheel(100);
-        expect(view.outer, 48 + collapsedExtent);
-        expect(view.inner, 108);
-      },
-    );
+      await view.wheel(100);
+      expect(view.outer, collapsedExtent);
+      expect(view.inner, 100 + expandedHeight - collapsedExtent);
+    });
 
-    testWidgets(
-      'a pinned header that is not last does not reduce the outer scroll extent',
-      (tester) async {
-        // Known limitation: only the last header sliver is wrapped in an
-        // overlap absorber, so a pinned header placed after the app bar does
-        // not shrink the outer scroll extent. The body is offset by the last
-        // header's min extent (48), not by the app bar plus the tab bar.
-        final view = await TestView.pump(
-          tester,
-          bodyTopMin: 48,
-          headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
-              <Widget>[
-                const SliverAppBar(
-                  pinned: true,
-                  expandedHeight: expandedHeight,
-                  title: Text('header'),
-                ),
-                _pinnedHeader(48),
-              ],
-        );
+    testWidgets('a pinned header after the app bar is accounted for', (
+      tester,
+    ) async {
+      final view = await TestView.pump(
+        tester,
+        bodyTopMin: kToolbarHeight + 48,
+        headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+            <Widget>[
+              const SliverAppBar(
+                pinned: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+              ),
+              _pinnedHeader(48),
+            ],
+      );
 
-        // The app bar keeps its full scroll extent because it is not absorbed.
-        expect(view.outerMax, expandedHeight);
+      expect(view.outerMax, collapsedExtent);
+      expect(view.bodyTop, expandedHeight + 48);
 
-        await view.wheel(100);
-        expect(view.outer, 100);
-        await view.wheel(100);
-        expect(view.outer, expandedHeight);
-        expect(view.inner, 0);
-        expect(view.bodyTop, 48);
+      await view.wheel(100);
+      expect(view.outer, 100);
+      await view.wheel(100);
+      expect(view.outer, collapsedExtent);
+      expect(view.inner, expandedHeight - collapsedExtent);
+      expect(view.bodyTop, kToolbarHeight + 48);
 
-        await view.wheel(100);
-        expect(view.outer, expandedHeight);
-        expect(view.inner, 100);
-      },
-    );
+      await view.wheel(100);
+      expect(view.outer, collapsedExtent);
+      expect(view.inner, 100 + expandedHeight - collapsedExtent);
+    });
+
+    testWidgets('two fully pinned headers leave no outer scroll extent', (
+      tester,
+    ) async {
+      final view = await TestView.pump(
+        tester,
+        bodyTopMin: 48 + 40,
+        headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+            <Widget>[_pinnedHeader(48), _pinnedHeader(40)],
+      );
+
+      expect(view.outerMax, 0);
+      expect(view.bodyTop, 48 + 40);
+
+      await view.wheel(100);
+      expect(view.outer, 0);
+      expect(view.inner, 100);
+      expect(view.bodyTop, 48 + 40);
+    });
+
+    testWidgets('a scrolling header before multiple pinned headers', (
+      tester,
+    ) async {
+      final view = await TestView.pump(
+        tester,
+        bodyTopMin: kToolbarHeight + 48,
+        headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+            <Widget>[
+              const SliverToBoxAdapter(child: SizedBox(height: 100)),
+              const SliverAppBar(
+                pinned: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+              ),
+              _pinnedHeader(48),
+            ],
+      );
+
+      expect(view.outerMax, 100 + collapsedExtent);
+      expect(view.bodyTop, 100 + expandedHeight + 48);
+
+      await view.wheel(300);
+      expect(view.outer, 100 + collapsedExtent);
+      expect(view.inner, expandedHeight - collapsedExtent);
+      expect(view.bodyTop, kToolbarHeight + 48);
+
+      await view.wheel(100);
+      expect(view.inner, 100 + expandedHeight - collapsedExtent);
+    });
+
+    testWidgets('stretch keeps multiple pinned headers aligned', (
+      tester,
+    ) async {
+      final view = await TestView.pump(
+        tester,
+        bodyTopMin: kToolbarHeight + 48,
+        headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+            <Widget>[
+              const SliverAppBar(
+                pinned: true,
+                stretch: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+              ),
+              _pinnedHeader(48),
+            ],
+      );
+
+      expect(view.outerMax, collapsedExtent);
+      expect(view.bodyTop, expandedHeight + 48);
+
+      // Pulling down only stretches the app bar; it does not misalign the
+      // pinned headers.
+      await view.drag(100, PointerDeviceKind.touch);
+      await view.settle();
+      expect(view.outer, 0);
+      expect(view.bodyTop, expandedHeight + 48);
+
+      await view.wheel(300);
+      expect(view.outer, collapsedExtent);
+      expect(view.bodyTop, kToolbarHeight + 48);
+    });
+
+    testWidgets('inner overscroll keeps multiple pinned headers aligned', (
+      tester,
+    ) async {
+      final view = await TestView.pump(
+        tester,
+        behavior: OverscrollBehavior.inner,
+        bodyTopMin: kToolbarHeight + 48,
+        headerSliverBuilder: (BuildContext context, bool innerScrolled) =>
+            <Widget>[
+              const SliverAppBar(
+                pinned: true,
+                expandedHeight: expandedHeight,
+                title: Text('header'),
+              ),
+              _pinnedHeader(48),
+            ],
+      );
+
+      expect(view.outerMax, collapsedExtent);
+      await view.wheel(300);
+      expect(view.outer, collapsedExtent);
+      expect(view.inner, 300 - collapsedExtent);
+      expect(view.bodyTop, kToolbarHeight + 48);
+    });
   });
 }
 

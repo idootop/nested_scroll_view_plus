@@ -44,14 +44,23 @@ class NestedScrollViewInner extends OriginalNestedScrollView {
       headerSlivers.isNotEmpty,
       'headerSliverBuilder must return at least one sliver.',
     );
-    final lastSliver = headerSlivers.removeLast();
+    // Keep an overscroll-aware first sliver (e.g.
+    // CupertinoSliverRefreshControl) separate so it still receives the
+    // negative overlap while pulling. A pinned persistent header stays in the
+    // group and is aggregated with the rest.
+    final Widget firstSliver = headerSlivers.first;
+    final bool firstOutside = firstSliver is! SliverPersistentHeader;
+    if (firstOutside) {
+      headerSlivers.removeAt(0);
+    }
     return <Widget>[
-      ...headerSlivers,
-      // ignore: deprecated_member_use_from_same_package
-      OverlapAbsorberPlus(
-        overscrollBehavior: OverscrollBehavior.inner,
-        sliver: lastSliver,
-      ),
+      if (firstOutside)
+        // ignore: deprecated_member_use_from_same_package
+        OverlapAbsorberPlus(
+          overscrollBehavior: OverscrollBehavior.inner,
+          sliver: firstSliver,
+        ),
+      if (headerSlivers.isNotEmpty) _HeaderSliverGroup(slivers: headerSlivers),
       SliverFillRemaining(
         child: PrimaryScrollController(
           automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
