@@ -1,3 +1,9 @@
+## Unreleased
+
+- Fixed mouse wheel scrolling: it now scrolls in the correct direction, collapses the header before the body, and no longer trips the `activity!.isScrolling` assertion in debug builds. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15) by [@strigePC](https://github.com/strigePC))
+- Fixed the body briefly going under a pinned header, and the scroll distance lost when the outer position sprang back, when a wheel step, drag or fling crosses the header collapse point. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15) by [@strigePC](https://github.com/strigePC))
+- **Behavior change:** while the header is expanded, the outer scroll position's `maxScrollExtent` is now the pinned header collapse extent (`scrollExtent - maxScrollObstructionExtent`), not the full header extent. The remaining scroll is applied to the inner scroll view, so the body stays below pinned headers. ([#15](https://github.com/idootop/nested_scroll_view_plus/pull/15))
+
 ## 3.1.0
 
 - Fixed a crash (`Null check operator used on a null value`) when computing nested scroll metrics before content dimensions are available. ([#14](https://github.com/idootop/nested_scroll_view_plus/pull/14) by [@smihica](https://github.com/smihica))
